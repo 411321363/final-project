@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Room Layout</title>
+<meta name="description" content="Plan a room, arrange furniture by interior-design rules, and turn it into a realistic picture with the AI model you choose.">
+<meta name="theme-color" content="#c9a06a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ff:"Archivo",system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--bg:#fff;--panel:#f3f3f1;--card:#fff;--fg:#1c2127;--mut:#5d646d;--bd:#d9d9d5;--oak:#c9a06a;--oakt:#1c2127;--floor:#efe2cc;--win:#2f86cc;--acc:#1c2127;--acct:#fff;--bad:#cf3138;--wn:#a06a00;--ok:#2b7a4b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--panel:#1d2126;--card:#22272d;--fg:#ecebe7;--mut:#a3a8af;--bd:#373d44;--oak:#6e4c2a;--oakt:#f6efe4;--floor:#4a3b2b;--win:#6db3ea;--acc:#ecebe7;--acct:#15181c;--bad:#ff6b6b;--wn:#e8b44c;--ok:#62d08f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15181c;--panel:#1d2126;--card:#22272d;--fg:#ecebe7;--mut:#a3a8af;--bd:#373d44;--oak:#6e4c2a;--oakt:#f6efe4;--floor:#4a3b2b;--win:#6db3ea;--acc:#ecebe7;--acct:#15181c;--bad:#ff6b6b;--wn:#e8b44c;--ok:#62d08f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--ff);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{background:var(--oak);color:var(--oakt);padding:calc(22px + env(safe-area-inset-top,0px)) max(4vw,16px) 22px}
+.hw{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0;font-weight:800;font-stretch:118%;letter-spacing:-.01em}
+.top p{margin:6px 0 0;max-width:60ch}
+h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:750;font-stretch:108%}
+h3{font-size:16px;margin:22px 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.m{color:var(--mut);font-size:14px}
+.work{display:grid;gap:clamp(18px,2.6vw,36px);padding:22px max(4vw,16px) 48px;max-width:1440px;margin:0 auto}
+@media(min-width:1000px){.work{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1.5px solid var(--fg);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:600 15px var(--ff);min-height:40px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--fg);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+canvas{display:block;width:100%;height:auto;border-radius:14px;background:var(--card);border:1px solid var(--bd)}
+.btn{font:650 15px/1.1 var(--ff);min-height:44px;padding:8px 16px;border-radius:11px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.btn.pri{background:var(--acc);color:var(--acct);border-color:var(--acc)}
+.btn.pri:hover{background:color-mix(in srgb,var(--acc) 86%,var(--bg))}
+.btn.quiet{border-color:var(--bd)}
+.btn:disabled{opacity:.6;cursor:progress}
+.top .btn{border-color:var(--oakt);color:var(--oakt)}
+.top .seg{border-color:var(--oakt)}.top .seg button{color:var(--oakt);min-height:38px;padding:0 12px}.top .seg button[aria-pressed=true]{background:var(--oakt);color:var(--oak)}
+:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:10px}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:550}
+.f>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select,textarea{font:16px var(--ff);color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:9px;min-height:44px;padding:8px 10px;width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--fg)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--fg);margin:0}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--fg);cursor:pointer}
+textarea{min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.grid .wide{grid-column:span 2}
+.grid.keys{grid-template-columns:minmax(0,1fr)}.grid.keys .wide{grid-column:auto}
+.op2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-bottom:8px}
+.gi{margin:14px 0;padding:0}.gi img{width:100%;border-radius:12px;border:1px solid var(--bd);display:block}.gi figcaption{margin-top:6px}
+#sthumb{display:flex;gap:12px;align-items:center;margin-bottom:10px}#sthumb img{width:120px;border-radius:8px;border:1px solid var(--bd)}
+#aistat,#genmsg{font-weight:600;min-height:1.5em}
+input[type=color]{padding:4px;cursor:pointer}
+.sws{grid-column:1/-1;display:grid;gap:4px}.swr{display:flex;flex-wrap:wrap;gap:8px}
+.swb{width:44px;height:44px;border-radius:10px;border:1px solid var(--bd);cursor:pointer}.swb[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-bottom:1.5px solid var(--bd);margin-bottom:18px}
+.steps button{font:600 14px var(--ff);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;color:var(--mut);padding:8px 2px 10px;cursor:pointer;display:grid;justify-items:center;gap:4px;min-height:44px}
+.steps b{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px}
+.steps button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--fg)}
+.steps button[aria-selected=true] b{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.op{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+.item{padding:14px 0;border-top:1px solid var(--bd)}
+.item:last-child{border-bottom:1px solid var(--bd)}
+.ih{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,9.5em);gap:10px;align-items:center}
+.sw{width:44px;height:44px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);display:block}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ia{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ia details{flex-basis:100%}
+.ia summary,details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn:focus-within{outline:3px solid var(--win);outline-offset:2px}
+.st{display:flex;align-items:center;gap:10px;font-weight:700;margin:14px 0 6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}
+.st.good .dot{background:var(--ok)}.st.warn .dot{background:var(--wn)}.st.bad .dot{background:var(--bad)}
+.probs{list-style:none;margin:0;padding:0;font-size:14px;max-height:260px;overflow:auto}
+.probs li{padding:5px 0;border-bottom:1px solid var(--bd)}
+.probs b{margin-right:6px}.probs .err b{color:var(--bad)}.probs .wn b{color:var(--wn)}
+.why{font-size:14px;margin:12px 0}.why div{padding:3px 0}
+.how{padding-left:22px;margin:0 0 12px}.how li{margin:4px 0}
+#rules{font-size:14px;padding-left:20px}
+.scroll{overflow-x:auto}
+table.sc{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.sc th{text-align:left;font-weight:650;color:var(--mut);font-size:13px;padding:6px;border-bottom:1.5px solid var(--bd)}
+table.sc td{padding:6px;border-bottom:1px solid var(--bd)}
+.err{color:var(--bad)}.ok{color:var(--ok)}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:560px){.op{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.op .btn{grid-column:span 2}.ih{grid-template-columns:44px minmax(0,1fr)}.ih select{grid-column:span 2}.steps button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="hw">
+ <div><h1 data-i="title">Room layout</h1><p data-i="subtitle">Plan a room, check it against design rules, then turn it into a realistic photo.</p></div>
+ <div class="acts"><div class="seg lang" role="group" data-ia="lang" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="zh" lang="zh-Hant-TW">中文</button><button type="button" data-lang="mn" lang="mn">Монгол</button></div><button id="aib" class="btn" type="button" data-i="ai.btn">AI models</button><button id="inst" class="btn" type="button" data-i="install" hidden>Install app</button><button id="ex" class="btn" type="button" data-i="ex">Load example</button><button id="clr" class="btn" type="button" data-i="clr">Clear furniture</button></div>
+</div></header>
+<main class="work">
+<section class="stage">
+ <div class="bar">
+  <div class="seg" role="tablist" data-ia="view" aria-label="View"><button type="button" role="tab" data-v="plan" aria-selected="true" data-i="v.plan">Plan</button><button type="button" role="tab" data-v="3d" aria-selected="false" data-i="v.3d">3D</button><button type="button" role="tab" data-v="cam" aria-selected="false" data-i="v.cam">Camera</button></div>
+  <button id="auto" class="btn pri" type="button" data-i="auto">Auto-arrange</button>
+ </div>
+ <div id="vplan"><canvas id="pl" width="1200" height="900" data-ia="aria.plan" aria-label="Floor plan of the room"></canvas><p class="note" data-i="note.plan">Dashed boxes are spaces kept free.</p></div>
+ <div id="v3d" hidden><canvas id="v3" width="640" height="420" data-ia="aria.3d" aria-label="3D view of the room"></canvas><label class="f" style="margin-top:10px"><span data-i="turnview">Turn the view</span><input type="range" id="ang" min="0" max="360" value="30"></label></div>
+ <div id="vcam" hidden><canvas id="cam" width="960" height="600" data-ia="aria.cam" aria-label="Eye-level camera view of the room"></canvas>
+  <div class="ctl"><label class="f"><span data-i="camera">Camera</span><select id="camsel"><option value="door" data-i="cam.door">From the door</option><option value="NW" data-i="cam.NW">From the north-west corner</option><option value="NE" data-i="cam.NE">From the north-east corner</option><option value="SE" data-i="cam.SE">From the south-east corner</option><option value="SW" data-i="cam.SW">From the south-west corner</option></select></label><label class="chk"><input type="checkbox" id="camlab"><span data-i="labels">Labels</span></label><label class="chk"><input type="checkbox" id="camtex"><span data-i="photofront">Photos on fronts</span></label></div></div>
+ <div id="res" aria-live="polite"></div>
+</section>
+<section class="side">
+ <nav class="steps" role="tablist" data-ia="steps" aria-label="Steps">
+  <button type="button" role="tab" data-s="room" aria-selected="true"><b>1</b><span data-i="s.room">Room</span></button>
+  <button type="button" role="tab" data-s="furn" aria-selected="false"><b>2</b><span data-i="s.furn">Furniture</span></button>
+  <button type="button" role="tab" data-s="arr" aria-selected="false"><b>3</b><span data-i="s.arr">Arrange</span></button>
+  <button type="button" role="tab" data-s="photo" aria-selected="false"><b>4</b><span data-i="s.photo">Photo</span></button>
+  <button type="button" role="tab" data-s="score" aria-selected="false"><b>5</b><span data-i="s.score">Score</span></button>
+ </nav>
+ <div class="panel" id="p-room" role="tabpanel">
+  <h2 data-i="s.room">Room</h2><p class="m" data-i="room.p">All sizes in centimetres.</p>
+  <div class="grid" id="room"></div>
+  <h3 data-i="fin.h">Floor and walls</h3><div class="grid" id="fin"></div>
+  <h3 data-i="doors.h">Doors</h3><div id="doors"></div><button id="addD" class="btn quiet" type="button" data-i="addD">Add door</button>
+  <h3 data-i="wins.h">Windows</h3><div id="wins"></div><button id="addW" class="btn quiet" type="button" data-i="addW">Add window</button>
+  <p class="note" data-i="startsnote">“Starts at” is measured from the west end.</p>
+ </div>
+ <div class="panel" id="p-furn" role="tabpanel" hidden>
+  <h2 data-i="s.furn">Furniture</h2><p class="m" data-i="furn.p">Enter the real size of each piece.</p>
+  <div id="items"></div><div class="acts"><button id="addI" class="btn quiet" type="button" data-i="addI">Add furniture</button></div>
+ </div>
+ <div class="panel" id="p-arr" role="tabpanel" hidden>
+  <h2 data-i="s.arr">Arrange</h2><p class="m" data-i="arr.p">Auto-arrange places every piece by the design rules.</p>
+  <div class="acts"><button id="auto2" class="btn pri" type="button" data-i="auto">Auto-arrange</button></div>
+  <div id="why" class="why"></div>
+  <details><summary data-i="rules">Design rules</summary><ul id="rules"></ul></details>
+  <h3 data-i="aiA.h">Arrange with AI</h3><p class="m" data-i="aiA.p"></p>
+  <div class="acts"><button id="runai" class="btn pri" type="button" data-i="runAI">Run AI arrange</button><button id="aisettings2" class="btn quiet" type="button" data-i="ai.btn">AI models</button></div><div id="aistat" class="m" aria-live="polite"></div>
+  <h3 data-i="log.h">AI runs</h3><div id="ailog" class="scroll"></div>
+  <div class="acts"><button id="copylog" class="btn" type="button" data-i="copyLog">Copy runs</button><button id="dllog" class="btn quiet" type="button" data-i="dlCsv">Download CSV</button><button id="clearlog" class="btn quiet" type="button" data-i="clearLog">Clear runs</button></div>
+  <h3 data-i="ai.h">Ask an AI to arrange it</h3><p class="m" data-i="ai.p">For your comparison.</p>
+  <div class="acts"><button id="mk" class="btn" type="button" data-i="mk">Make layout request</button><button id="cp" class="btn quiet" type="button" data-i="cp">Copy</button><button id="ap" class="btn pri" type="button" data-i="ap">Apply AI layout</button></div>
+  <textarea id="box" data-ia="ai.h" aria-label="Layout request or AI reply" data-ip="box.ph"></textarea><div id="msg" class="m"></div>
+ </div>
+ <div class="panel" id="p-photo" role="tabpanel" hidden>
+  <h2 data-i="photo.h">Realistic picture</h2>
+  <ol class="how"><li data-i="how1"></li><li data-i="how2"></li><li data-i="how3"></li></ol>
+  <div class="acts"><button id="camsave" class="btn" type="button" data-i="camsave">Show camera view as a picture</button><button id="dlcam" class="btn quiet" type="button" data-i="dlCam">Download camera picture</button></div>
+  <div id="camwrap" hidden><p class="m" data-i="savehint">Right-click or long-press the picture.</p><img id="camimg" data-ia="aria.img" alt="" style="width:100%;border-radius:12px;border:1px solid var(--bd)"></div>
+  <div class="acts"><button id="ph" class="btn pri" type="button" data-i="ph">Hybrid prompt</button><button id="po" class="btn" type="button" data-i="po">Prompt without reference picture</button><button id="icp" class="btn quiet" type="button" data-i="icp">Copy prompt</button></div>
+  <textarea id="ibox" data-ia="photo.h" aria-label="Prompt for the image model" data-ip="ibox.ph"></textarea><div id="imsg" class="m"></div>
+  <h3 data-i="gen.h">Generate with AI</h3><p class="m" data-i="gen.p"></p>
+  <div class="acts"><button id="genh" class="btn pri" type="button" data-i="genH">Generate (hybrid)</button><button id="geno" class="btn" type="button" data-i="genO">Generate (no reference)</button><button id="aisettings3" class="btn quiet" type="button" data-i="ai.btn">AI models</button></div><div id="genmsg" class="m" aria-live="polite"></div>
+  <h3 data-i="gal">Generated pictures</h3><div id="gal"></div>
+ </div>
+ <div class="panel" id="p-score" role="tabpanel" hidden>
+  <h2 data-i="score.h">Score a generated picture</h2><div id="sthumb"></div><p class="m" data-i="score.p">Tick what the image model got right.</p>
+  <div class="grid"><label class="f"><span data-i="method">Method</span><select id="smeth"><option value="hybrid" data-i="m.hybrid">Hybrid</option><option value="only" data-i="m.only">No reference picture</option><option value="hybridfix" data-i="m.hybridfix">Hybrid + fix-up</option><option value="onlyfix" data-i="m.onlyfix">No reference + fix-up</option></select></label><label class="f"><span data-i="model">Model</span><input type="text" id="smodel" data-ip="egModel"></label><label class="f"><span data-i="room">Room</span><input type="text" id="sroom" data-ip="egRoom"></label></div>
+  <div id="sitems" class="scroll"></div>
+  <div class="grid"><label class="f"><span data-i="extra">Extra furniture added</span><input type="number" id="sextra" value="0" min="0"></label></div>
+  <label class="chk"><input type="checkbox" id="sroomchg"><span data-i="roomchg">Walls, window or door changed</span></label><br><label class="chk"><input type="checkbox" id="sfin"><span data-i="finok">Floor and walls look as chosen</span></label>
+  <div class="acts"><button id="sadd" class="btn pri" type="button" data-i="sadd">Add to results</button><button id="sfix" class="btn" type="button" data-i="sfix">Make fix-up prompt</button></div>
+  <div id="smsg" class="m"></div>
+  <h3 data-i="results">Results</h3><div id="stable" class="scroll"></div><textarea id="sout" hidden aria-label="Results"></textarea>
+  <div class="acts"><button id="scopy" class="btn" type="button" data-i="scopy">Copy results</button><button id="dlres" class="btn quiet" type="button" data-i="dlCsv">Download CSV</button><button id="sclear" class="btn quiet" type="button" data-i="sclear">Clear results</button></div>
+ </div>
+ <div class="panel" id="p-ai" role="tabpanel" hidden>
+  <h2 data-i="ai.btn">AI models</h2><p class="m" data-i="ai.intro"></p>
+  <div class="grid keys"><label class="f wide"><span data-i="key.anthropic"></span><input type="password" id="k-anthropic" autocomplete="off" spellcheck="false"></label><label class="f wide"><span data-i="key.google"></span><input type="password" id="k-google" autocomplete="off" spellcheck="false"></label><label class="f wide"><span data-i="key.openai"></span><input type="password" id="k-openai" autocomplete="off" spellcheck="false"></label></div>
+  <label class="chk"><input type="checkbox" id="k-remember"><span data-i="remember"></span></label>
+  <div class="acts"><button id="loadm" class="btn" type="button" data-i="loadModels"></button></div><div id="aimsg" class="m"></div>
+  <h3 data-i="role.member"></h3><div class="op2"><label class="f"><span data-i="provider"></span><select id="r-member-p"><option value="anthropic">Claude</option><option value="google">Gemini</option><option value="openai">OpenAI</option></select></label><label class="f"><span data-i="log.model"></span><input id="r-member-m" list="dl-member" spellcheck="false"></label></div>
+  <h3 data-i="role.leader"></h3><div class="op2"><label class="f"><span data-i="provider"></span><select id="r-leader-p"><option value="none" data-i="noleader"></option><option value="anthropic">Claude</option><option value="google">Gemini</option><option value="openai">OpenAI</option></select></label><label class="f"><span data-i="log.model"></span><input id="r-leader-m" list="dl-leader" spellcheck="false"></label></div>
+  <div class="grid"><label class="f"><span data-i="rounds"></span><input type="number" id="r-rounds" min="1" max="3" value="1"></label></div>
+  <label class="chk"><input type="checkbox" id="r-sees" checked><span data-i="leaderSees"></span></label>
+  <h3 data-i="role.image"></h3><div class="op2"><label class="f"><span data-i="provider"></span><select id="r-image-p"><option value="google">Gemini</option><option value="openai">OpenAI</option></select></label><label class="f"><span data-i="log.model"></span><input id="r-image-m" list="dl-image" spellcheck="false"></label></div>
+  <p class="note" data-i="modelhint"></p>
+  <datalist id="dl-member"></datalist><datalist id="dl-leader"></datalist><datalist id="dl-image"></datalist>
+ </div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),cs=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* ---------- languages ---------- */
+const LANGS=[["en","EN","en"],["zh","中文","zh-Hant-TW"],["mn","Монгол","mn"]];
+let LANG=(()=>{try{const s=localStorage.getItem("rlh-lang");if(s)return s}catch(e){}const n=(navigator.language||"").toLowerCase();return n.startsWith("zh")?"zh":n.startsWith("mn")?"mn":"en"})();
+/* key: [English, 繁體中文, Монгол] */
+const D={
+title:["Room layout","房間配置","Өрөөний төлөвлөлт"],
+subtitle:["Plan a room, check it against design rules, then turn it into a realistic photo.","規劃房間、依設計規則檢查，再把它變成逼真的照片。","Өрөөгөө төлөвлөж, дизайны дүрмээр шалгаад, бодит зураг болгоорой."],
+lang:["Language","語言","Хэл"],
+ex:["Load example","載入範例","Жишээ ачаалах"],clr:["Clear furniture","清除家具","Тавилгыг арилгах"],again:["Click again to clear","再按一次以清除","Арилгахын тулд дахин дарна уу"],
+"v.plan":["Plan","平面圖","План"],"v.3d":["3D","3D","3D"],"v.cam":["Camera","相機視角","Камер"],view:["View","視圖","Харагдац"],
+auto:["Auto-arrange","自動配置","Автоматаар байрлуулах"],arranging:["Arranging…","配置中…","Байрлуулж байна…"],
+"note.plan":["Dashed boxes are spaces kept free. Red outlines mark furniture with an error, dashed amber outlines a warning.","虛線框是需保持淨空的空間。紅框表示有錯誤的家具，橘色虛線框表示警告。","Тасархай хүрээ нь чөлөөтэй байлгах зай. Улаан хүрээ алдаатай тавилгыг, шар тасархай хүрээ анхааруулгыг заана."],
+turnview:["Turn the view","旋轉視角","Харагдацыг эргүүлэх"],camera:["Camera","相機位置","Камерын байрлал"],
+"cam.door":["From the door","從門口","Хаалганаас"],"cam.NW":["From the north-west corner","從西北角","Баруун хойд булангаас"],"cam.NE":["From the north-east corner","從東北角","Зүүн хойд булангаас"],"cam.SE":["From the south-east corner","從東南角","Зүүн өмнөд булангаас"],"cam.SW":["From the south-west corner","從西南角","Баруун өмнөд булангаас"],
+labels:["Labels","顯示名稱","Нэр харуулах"],photofront:["Photos on fronts","正面貼上照片","Урд талд зураг"],
+steps:["Steps","步驟","Алхам"],"s.room":["Room","房間","Өрөө"],"s.furn":["Furniture","家具","Тавилга"],"s.arr":["Arrange","配置","Байрлал"],"s.photo":["Photo","照片","Зураг"],"s.score":["Score","評分","Үнэлгээ"],
+"room.p":["All sizes in centimetres. North is the top of the plan.","所有尺寸以公分為單位。平面圖上方為北。","Бүх хэмжээ сантиметрээр. Планы дээд тал нь хойд зүг."],
+"fin.h":["Floor and walls","地板與牆面","Шал ба хана"],"doors.h":["Doors","門","Хаалга"],addD:["Add door","新增門","Хаалга нэмэх"],"wins.h":["Windows","窗戶","Цонх"],addW:["Add window","新增窗戶","Цонх нэмэх"],
+startsnote:["“Starts at” is measured from the west end of the north and south walls, and from the north end of the west and east walls.","「起點」在北牆與南牆從西端起算，在西牆與東牆從北端起算。","“Эхлэх цэг”-ийг хойд, өмнөд хананд баруун захаас, баруун, зүүн хананд хойд захаас хэмжинэ."],
+"furn.p":["Enter the real size of each piece. A photo is optional: it sets the colour on the plan and is used for the realistic picture.","輸入每件家具的實際尺寸。照片可不填：它決定平面圖上的顏色，也會用在逼真照片中。","Тавилга бүрийн бодит хэмжээг оруулна уу. Зураг заавал биш: план дээрх өнгийг тодорхойлж, бодит зурагт ашиглагдана."],
+addI:["Add furniture","新增家具","Тавилга нэмэх"],
+"arr.p":["Auto-arrange places every piece by the design rules and explains each choice. To move a piece by hand, open Position under Furniture.","自動配置會依設計規則擺放每件家具，並說明每個選擇。若要手動移動，請在「家具」中展開「位置」。","Автомат байрлуулалт тавилга бүрийг дизайны дүрмээр байрлуулж, сонголт бүрийг тайлбарлана. Гараар зөөхийн тулд Тавилга хэсгийн “Байрлал”-ыг нээнэ үү."],
+rules:["Design rules","設計規則","Дизайны дүрэм"],
+"ai.h":["Ask an AI to arrange it","請 AI 來配置","Хиймэл оюунаар байрлуулах"],
+"ai.p":["For your comparison: copy the request into Claude or Gemini, paste its JSON reply into the box, and apply it. The checker scores it the same way. The request stays in English, which AI models follow most reliably.","比較用：把請求複製到 Claude 或 Gemini，將它回覆的 JSON 貼回框中並套用，檢查器會用相同方式評分。請求維持英文，AI 模型最能準確遵循。","Харьцуулалт хийхэд: хүсэлтийг Claude эсвэл Gemini-д хуулж, JSON хариуг нь хайрцагт буулгаад хэрэглэнэ үү. Шалгагч адилхан үнэлнэ. Хүсэлт англиар байна, учир нь AI загварууд үүнийг хамгийн найдвартай дагадаг."],
+mk:["Make layout request","產生配置請求","Байрлалын хүсэлт үүсгэх"],cp:["Copy","複製","Хуулах"],ap:["Apply AI layout","套用 AI 配置","AI байрлалыг хэрэглэх"],
+"box.ph":["The layout request appears here. Paste the AI’s JSON reply here, then press Apply AI layout.","配置請求會顯示在這裡。把 AI 回覆的 JSON 貼到這裡，再按「套用 AI 配置」。","Байрлалын хүсэлт энд гарна. AI-ийн JSON хариуг энд буулгаад “AI байрлалыг хэрэглэх”-ийг дарна уу."],
+"photo.h":["Realistic picture","逼真照片","Бодит зураг"],
+how1:["Pick a camera under the Camera view and save it as a picture, with Labels off.","在「相機視角」選擇相機位置，關閉名稱後存成圖片。","Камерын харагдацаас байрлал сонгож, нэрийг унтраагаад зураг болгон хадгална уу."],
+how2:["In the image model (for example Gemini), attach that picture first, then the furniture photos in the order the prompt lists.","在圖像模型（例如 Gemini）中先附上這張圖片，再依提示詞列出的順序附上家具照片。","Зураг үүсгэгч загварт (жишээ нь Gemini) эхлээд энэ зургийг, дараа нь тавилгын зургуудыг промптод заасан дарааллаар хавсаргана уу."],
+how3:["Paste the hybrid prompt. For your comparison, also try the prompt without a reference picture. Prompts stay in English, which image models follow most reliably.","貼上混合提示詞。為了比較，也試試不附參考圖的提示詞。提示詞維持英文，圖像模型最能準確遵循。","Хосолмол промптыг буулгана уу. Харьцуулахын тулд лавлах зураггүй промптыг бас туршаарай. Промпт англиар байна, учир нь зураг үүсгэгч загварууд үүнийг хамгийн найдвартай дагадаг."],
+camsave:["Show camera view as a picture","將相機視角顯示為圖片","Камерын харагдацыг зураг болгох"],
+savehint:["Right-click or long-press the picture and choose “Save image”.","在圖片上按右鍵或長按，選擇「儲存圖片」。","Зураг дээр баруун товшиж эсвэл удаан дараад “Зураг хадгалах”-ыг сонгоно уу."],
+ph:["Hybrid prompt","混合提示詞","Хосолмол промпт"],po:["Prompt without reference picture","無參考圖提示詞","Лавлах зураггүй промпт"],icp:["Copy prompt","複製提示詞","Промпт хуулах"],
+"ibox.ph":["Make a prompt, copy it, and paste it into the image model with the pictures it lists.","產生提示詞並複製，連同它列出的圖片一起貼到圖像模型。","Промпт үүсгэж хуулаад, заасан зургуудын хамт зураг үүсгэгч загварт буулгана уу."],
+"score.h":["Score a generated picture","為生成的圖片評分","Үүсгэсэн зургийг үнэлэх"],
+"score.p":["Tick what the image model got right. Score is the share of ticks, minus 5 points for each extra piece of furniture and 10 if the walls, window or door changed.","勾選圖像模型做對的項目。分數為勾選比例，每多一件家具扣 5 分，牆、窗或門被改動則扣 10 分。","Зураг үүсгэгч загварын зөв хийснийг тэмдэглэнэ үү. Оноо нь тэмдэглэгээний хувь; илүү тавилга бүрт 5, хана, цонх, хаалга өөрчлөгдсөн бол 10 оноо хасна."],
+method:["Method","方法","Арга"],"m.hybrid":["Hybrid (with camera picture)","混合（附相機圖片）","Хосолмол (камерын зурагтай)"],"m.only":["No reference picture","無參考圖","Лавлах зураггүй"],"m.hybridfix":["Hybrid + fix-up","混合 + 修正","Хосолмол + засвар"],"m.onlyfix":["No reference + fix-up","無參考圖 + 修正","Лавлах зураггүй + засвар"],
+model:["Model","模型","Загвар"],room:["Room","房間","Өрөө"],egModel:["e.g. Gemini","例如 Gemini","ж.нь Gemini"],egRoom:["e.g. Room 1","例如 房間 1","ж.нь Өрөө 1"],
+extra:["Extra furniture added","多出的家具數","Илүү нэмсэн тавилга"],roomchg:["Walls, window or door changed","牆、窗或門被改動","Хана, цонх эсвэл хаалга өөрчлөгдсөн"],finok:["Floor and walls look as chosen","地板與牆面符合設定","Шал, хана сонгосон ёсоор"],
+sadd:["Add to results","加入結果","Үр дүнд нэмэх"],sfix:["Make fix-up prompt","產生修正提示詞","Засварын промпт үүсгэх"],results:["Results","結果","Үр дүн"],scopy:["Copy results","複製結果","Үр дүнг хуулах"],sclear:["Clear results","清除結果","Үр дүнг арилгах"],
+"aria.plan":["Floor plan of the room","房間平面圖","Өрөөний план"],"aria.3d":["3D view of the room","房間 3D 視圖","Өрөөний 3D харагдац"],"aria.cam":["Eye-level camera view of the room","房間的視線高度相機視角","Нүдний түвшний камерын харагдац"],"aria.img":["Camera view of the room layout, ready to save","房間配置的相機視角，可儲存","Хадгалахад бэлэн камерын харагдац"],
+/* form */
+"f.width":["Width","寬","Өргөн"],"f.length":["Length","長","Урт"],"f.ceiling":["Ceiling","天花板高","Таазны өндөр"],"f.walk":["Walkway","走道寬","Гарцын өргөн"],"f.style":["Style","風格","Стиль"],
+"f.floor":["Floor","地板","Шал"],"f.floorcol":["Floor colour","地板顏色","Шалны өнгө"],"f.walls":["Walls","牆面","Хана"],"f.wallcol":["Wall colour","牆面顏色","Ханын өнгө"],"f.quick":["Quick wall colours","常用牆色","Түгээмэл ханын өнгө"],"f.accent":["Accent wall","主題牆","Онцлох хана"],"f.accentcol":["Accent colour","主題牆顏色","Онцлох ханын өнгө"],
+none:["None","無","Байхгүй"],"aw.N":["North wall","北牆","Хойд хана"],"aw.E":["East wall","東牆","Зүүн хана"],"aw.S":["South wall","南牆","Өмнөд хана"],"aw.W":["West wall","西牆","Баруун хана"],
+"wl.N":["North (top)","北（上）","Хойд (дээд тал)"],"wl.E":["East (right)","東（右）","Зүүн (планы баруун тал)"],"wl.S":["South (bottom)","南（下）","Өмнөд (доод тал)"],"wl.W":["West (left)","西（左）","Баруун (планы зүүн тал)"],
+"f.wall":["Wall","牆","Хана"],"f.starts":["Starts at","起點","Эхлэх цэг"],remove:["Remove","移除","Устгах"],"rm.door":["Remove door {n}","移除門 {n}","{n}-р хаалгыг устгах"],"rm.window":["Remove window {n}","移除窗戶 {n}","{n}-р цонхыг устгах"],"rm.item":["Remove {a}","移除{a}","{a}-г устгах"],
+"none.door":["No doors yet.","尚未新增門。","Хаалга алга."],"none.window":["No windows yet.","尚未新增窗戶。","Цонх алга."],"none.items":["No furniture yet. Add a piece, or load the example.","尚無家具。請新增家具或載入範例。","Тавилга алга. Шинээр нэмэх эсвэл жишээ ачаална уу."],
+"f.depth":["Depth","深","Гүн"],"f.height":["Height","高","Өндөр"],addPhoto:["Add photo","新增照片","Зураг нэмэх"],changePhoto:["Change photo","更換照片","Зураг солих"],turn90:["Turn 90°","旋轉 90°","90° эргүүлэх"],position:["Position","位置","Байрлал"],
+"f.x":["x (from west)","x（距西牆）","x (баруун ханаас)"],"f.y":["y (from north)","y（距北牆）","y (хойд ханаас)"],name:["Name","名稱","Нэр"],typeOf:["Type of {a}","{a} 的類型","{a}-ийн төрөл"],newItem:["Item {n}","家具 {n}","Тавилга {n}"],
+"t.bed":["bed","床","ор"],"t.nightstand":["nightstand","床頭櫃","орны шүүгээ"],"t.wardrobe":["wardrobe","衣櫃","хувцасны шүүгээ"],"t.sofa":["sofa","沙發","буйдан"],"t.coffee":["coffee table","茶几","кофены ширээ"],"t.tv":["TV unit","電視櫃","ТВ-ийн тавиур"],"t.desk":["desk","書桌","бичгийн ширээ"],"t.chair":["chair","椅子","сандал"],"t.dining":["dining table","餐桌","хоолны ширээ"],"t.shelf":["shelf","層架","тавиур"],"t.other":["other","其他","бусад"],
+"fl.oak":["Light oak planks","淺色橡木地板","Цайвар царс банз"],"fl.ash":["Pale ash planks","白蠟木地板","Цайвар үнсэн модон банз"],"fl.walnut":["Walnut planks","胡桃木地板","Хушга модон банз"],"fl.tile-white":["White tiles","白色磁磚","Цагаан хавтанцар"],"fl.tile-grey":["Grey stone tiles","灰色石磚","Саарал чулуун хавтанцар"],"fl.concrete":["Polished concrete","拋光水泥","Өнгөлсөн бетон"],"fl.carpet":["Beige carpet","米色地毯","Шаргал хивс"],"fl.tatami":["Tatami mats","榻榻米","Татами дэвсгэр"],
+"wf.paint":["Painted plaster","油漆粉刷","Будсан шавардлага"],"wf.wood":["Wood panelling","木作壁板","Модон хавтан"],"wf.brick":["Exposed brick","清水磚牆","Ил тоосго"],"wf.concrete":["Bare concrete","清水模","Ил бетон"],"wf.paper":["Striped wallpaper","條紋壁紙","Судалтай ханын цаас"],
+"qc":["Wall colour: {a}","牆色：{a}","Ханын өнгө: {a}"],"qc.warm white":["warm white","暖白","дулаан цагаан"],"qc.light grey":["light grey","淺灰","цайвар саарал"],"qc.greige":["greige","灰米色","саарал шаргал"],"qc.sage":["sage","鼠尾草綠","цайвар ногоон"],"qc.dusty blue":["dusty blue","灰藍","бүдэг цэнхэр"],"qc.terracotta":["terracotta","赤陶色","тоосгон улаан"],"qc.charcoal":["charcoal","炭灰","нүүрсэн саарал"],
+/* status */
+"st.empty":["Add furniture to check the layout.","新增家具即可檢查配置。","Байрлалыг шалгахын тулд тавилга нэмнэ үү."],"st.pass":["All design rules pass","全部符合設計規則","Бүх дизайны дүрэм хангагдсан"],
+"st.err1":["1 error","1 個錯誤","1 алдаа"],"st.errN":["{n} errors","{n} 個錯誤","{n} алдаа"],"st.wn1":["1 warning","1 個警告","1 анхааруулга"],"st.wnN":["{n} warnings","{n} 個警告","{n} анхааруулга"],"st.and":[" and ","、",", "],
+"lb.err":["Error","錯誤","Алдаа"],"lb.wn":["Warning","警告","Анхааруулга"],
+/* walls in sentences */
+"sd.N":["north","北","хойд"],"sd.E":["east","東","зүүн"],"sd.S":["south","南","өмнөд"],"sd.W":["west","西","баруун"],
+"cp.N":["N","北","Х"],"cp.E":["E","東","З"],"cp.S":["S","南","Ө"],"cp.W":["W","西","Б"],
+size:["{w} × {l} cm","{w} × {l} 公分","{w} × {l} см"],ceil:["ceiling {h} cm","天花板 {h} 公分","тааз {h} см"],wayin:["way in","入口通道","орох зам"],
+"z.door space":["door space","開門空間","хаалга нээх зай"],"z.access space":["access space","取物空間","хэрэглэх зай"],"z.chair space":["chair space","座椅空間","сандлын зай"],"z.legroom":["legroom","腿部空間","хөлийн зай"],"z.foot space":["foot space","床尾空間","орны хөлийн зай"],"z.bedside space":["bedside space","床側空間","орны хажуугийн зай"],
+/* checker */
+"c.out":["{a} sticks out of the room.","{a} 超出房間範圍。","{a} өрөөнөөс гарч байна."],
+"c.swing":["{a} blocks the swing of door {n}.","{a} 擋住了門 {n} 的開啟範圍。","{a} {n}-р хаалганы нээгдэх зайг хааж байна."],
+"c.entry":["{a} is in the way in from door {n}.","{a} 擋住了從門 {n} 進來的通道。","{a} {n}-р хаалганаас орох замд саад болж байна."],
+"c.overlap":["{a} overlaps {b}.","{a} 與 {b} 重疊。","{a} ба {b} давхцаж байна."],
+"c.gap":["{a} and {b}: gap {g} cm is under the {w} cm walkway.","{a} 與 {b}：間距 {g} 公分，小於 {w} 公分走道。","{a} ба {b}: {g} см зай нь {w} см гарцаас бага."],
+"c.zonewall":["{a} needs {d} cm of {z} but has only {v} cm before the wall.","{a} 需要 {d} 公分的{z}，但到牆只有 {v} 公分。","{a}-д {d} см {z} хэрэгтэй ч хана хүртэл ердөө {v} см байна."],
+"c.bedside":["Only {v} cm beside {a} on the {s} side: too narrow to get in. Make it 50 cm or push the bed to the wall.","{a} 的{s}側只有 {v} 公分，太窄無法上下床。請留 50 公分，或把床靠牆。","{a}-ийн {s} талд ердөө {v} см: орох хэт нарийн. 50 см болгох эсвэл орыг хананд наана уу."],
+"c.dining":["Only {v} cm to pull out chairs on the {s} side of {a}.","{a} 的{s}側只有 {v} 公分可拉出椅子。","{a}-ийн {s} талд сандал татах ердөө {v} см зай байна."],
+"c.inzone":["{c} sits in the {z} of {a}.","{c} 佔用了 {a} 的{z}。","{c} нь {a}-ийн {z} дотор байна."],
+"c.doorzone":["Door {n} swings into the {z} of {a}.","門 {n} 開啟時會掃到 {a} 的{z}。","{n}-р хаалга нээгдэхдээ {a}-ийн {z} руу орно."],
+"c.bedhead":["{a}’s head is not against a wall.","{a} 的床頭沒有靠牆。","{a}-ийн толгой тал хананд наалдаагүй."],
+"c.bednoside":["{a} has no free side to get in.","{a} 沒有可上下床的一側。","{a}-д орох чөлөөтэй тал алга."],
+"c.bedone":["{a} is double width but only one side is free.","{a} 是雙人床，但只有一側可上下床。","{a} давхар ор боловч зөвхөн нэг тал нь чөлөөтэй."],
+"c.stand":["{a} is not beside the head of a bed.","{a} 不在床頭旁。","{a} орны толгойн хажууд биш байна."],
+"c.nochair":["No chair in the chair space of {a}.","{a} 的座椅空間裡沒有椅子。","{a}-ийн сандлын зайд сандал алга."],
+"c.noface":["{a} and {b} do not face each other.","{a} 與 {b} 沒有面對面。","{a} ба {b} нүүр тулаагүй."],
+"c.offc":["{a} is {v} cm off-centre from {b}.","{a} 與 {b} 的中心偏離 {v} 公分。","{a} нь {b}-ийн төвөөс {v} см хазайсан."],
+"c.dist":["{a} and {b} are {v} cm apart (aim for 150–350 cm).","{a} 與 {b} 相距 {v} 公分（建議 150–350 公分）。","{a} ба {b} {v} см зайтай (150–350 см байх нь зүгээр)."],
+"c.view":["{c} stands between {a} and {b} and blocks the view.","{c} 位於 {a} 與 {b} 之間，擋住了視線。","{c} нь {a} ба {b}-ийн хооронд байж харагдацыг хааж байна."],
+"c.coffee":["{a} is not in front of {b} (aim for 30–60 cm away, centred).","{a} 不在 {b} 正前方（建議相距 30–60 公分並置中）。","{a} нь {b}-ийн өмнө биш байна (30–60 см зайд, төвд байрлуулна)."],
+"c.coffeeside":["{a} is turned sideways to {b}: its long side should run along the sofa.","{a} 與 {b} 方向不對：長邊應與沙發平行。","{a} нь {b}-д хажуулдсан: урт тал нь буйдантай зэрэгцэх ёстой."],
+"c.nowall":["{a} is not against a wall.","{a} 沒有靠牆。","{a} хананд наалдаагүй."],
+"c.sideways":["{a} stands sideways to the wall: turn it so its long side is along the wall.","{a} 側著靠牆：請轉向，讓長邊沿著牆。","{a} хананд хажуулдсан: урт талыг нь хана дагуу эргүүлнэ үү."],
+"c.tvwin":["{a} stands in front of a window: daylight behind the screen causes glare.","{a} 擺在窗前：螢幕後方的日光會造成眩光。","{a} цонхны өмнө байна: дэлгэцийн ард байгаа өдрийн гэрэл гялбаа үүсгэнэ."],
+"c.tall":["{a} is {h} cm tall and blocks the window on the {w} wall.","{a} 高 {h} 公分，擋住了{w}牆的窗戶。","{a} {h} см өндөр бөгөөд {w} ханын цонхыг хааж байна."],
+/* reasons */
+"w.head":["Auto-arrange tried {n} layouts, kept the one with the fewest rule problems and then fine-tuned it. Why each piece is where it is:","自動配置嘗試了 {n} 種配置，保留規則問題最少的一種並微調。每件家具的位置原因：","Автомат байрлуулалт {n} хувилбар туршиж, дүрмийн асуудал хамгийн цөөтэйг нь сонгоод нарийвчилсан. Тавилга бүрийн байрлалын шалтгаан:"],
+"w.against":["against the {w} wall","靠{w}牆","{w} хананд наалдсан"],"w.from":["{d} cm from the {w} wall","距{w}牆 {d} 公分","{w} ханаас {d} см"],
+"w.headagainst":["head against the {w} wall","床頭靠{w}牆","толгой нь {w} хананд"],"w.headfrom":["head {d} cm from the {w} wall","床頭距{w}牆 {d} 公分","толгой нь {w} ханаас {d} см"],
+"w.both":["free on both sides","兩側皆可上下床","хоёр тал чөлөөтэй"],"w.one":["one long side against the wall","一側長邊靠牆","нэг урт тал нь хананд"],"w.none":["no free side","沒有可上下床的一側","чөлөөтэй тал алга"],
+"w.atdesk":["in the chair space of {a}, centred","在 {a} 的座椅空間內並置中","{a}-ийн сандлын зайд, төвд"],"w.at":["at {a}","在 {a} 旁","{a}-ийн дэргэд"],"w.beside":["beside the head of {a}","在 {a} 床頭旁","{a}-ийн толгойн хажууд"],
+"w.front":["{g} cm in front of {a}","在 {a} 前方 {g} 公分","{a}-ийн өмнө {g} см"],"w.centred":["centred","置中","төвд"],"w.offc":["off-centre","未置中","төвөөс хазайсан"],
+"w.noglare":["away from the window to avoid glare","遠離窗戶以避免眩光","гялбаанаас сэргийлж цонхноос хол"],"w.light":["beside a window for light","靠窗以取得光線","гэрэл авахаар цонхны дэргэд"],
+"w.faces":["faces {a}, {d} cm apart","面對 {a}，相距 {d} 公分","{a}-тай нүүр тулсан, {d} см зайтай"],"w.noface":["does not face {a}","沒有面對 {a}","{a}-тай нүүр тулаагүй"],
+"w.keeps":["keeps {d} cm {z} free","保留 {d} 公分{z}","{d} см {z} чөлөөтэй"],"w.dining":["keeps 75 cm around it for chairs","四周保留 75 公分放椅子","сандалд зориулж эргэн тойронд 75 см"],
+"w.nofit":["Could not fit: {list}. The room may be too small for these items.","放不下：{list}。房間對這些家具可能太小。","Багтсангүй: {list}. Өрөө эдгээр тавилгад бага байж магадгүй."],sep:[", ","，",", "],
+/* messages */
+"m.updated":["Updated {n} of {m} items.","已更新 {m} 件中的 {n} 件。","{m} тавилгаас {n}-г шинэчиллээ."],"m.badjson":["Could not read the JSON. Paste only the AI’s JSON reply.","無法讀取 JSON，請只貼上 AI 回覆的 JSON。","JSON-ийг уншиж чадсангүй. Зөвхөн AI-ийн JSON хариуг буулгана уу."],
+"m.copied":["Copied.","已複製。","Хууллаа."],"m.ctrlc":["Press Ctrl+C to copy.","請按 Ctrl+C 複製。","Хуулахын тулд Ctrl+C дарна уу."],"m.addfirst":["Add furniture first.","請先新增家具。","Эхлээд тавилга нэмнэ үү."],
+"m.hyb":["Save the camera view as a picture first (button above), then attach it as image 1.","請先把相機視角存成圖片（上方按鈕），並作為第 1 張圖片附上。","Эхлээд камерын харагдацыг зураг болгож хадгалаад (дээрх товч), 1-р зураг болгон хавсаргана уу."],
+"m.only":["Baseline for your comparison: same furniture and wording, but no camera picture.","比較用的基準：家具與文字相同，但不附相機圖片。","Харьцуулах суурь: тавилга, үг адил, гэхдээ камерын зураггүй."],
+/* score */
+"sc.noitems":["Add furniture to score a picture.","新增家具後即可評分。","Үнэлэхийн тулд тавилга нэмнэ үү."],"sc.item":["Item","家具","Тавилга"],"sc.in":["In the picture","有出現","Зурагт байгаа"],"sc.looks":["Looks like its photo","與照片相符","Зурагтайгаа адил"],"sc.place":["In the right place","位置正確","Зөв байрлалд"],
+"r.room":["Room","房間","Өрөө"],"r.method":["Method","方法","Арга"],"r.model":["Model","模型","Загвар"],"r.in":["In picture","出現","Зурагт"],"r.looks":["Looks right","外觀正確","Харагдац зөв"],"r.place":["Right place","位置正確","Байрлал зөв"],"r.extra":["Extra items","多出家具","Илүү тавилга"],"r.chg":["Room changed","房間被改動","Өрөө өөрчлөгдсөн"],"r.fin":["Finishes","地板牆面","Шал, хана"],"r.score":["Score","分數","Оноо"],
+yes:["yes","是","тийм"],no:["no","否","үгүй"],"sc.none":["No scored pictures yet.","尚未評分任何圖片。","Үнэлсэн зураг алга."],"sc.added":["Added. Ticks cleared for the next picture.","已加入。勾選已清除，可以評下一張。","Нэмлээ. Дараагийн зурагт зориулж тэмдэглэгээг цэвэрлэлээ."],
+"sc.allok":["Everything is ticked, so there is nothing to fix.","全部已勾選，沒有需要修正的地方。","Бүгд тэмдэглэгдсэн тул засах зүйл алга."],
+"sc.fixready":["Fix-up prompt ready. Copy it into the image model, then score the new picture as “… + fix-up”.","修正提示詞已完成。複製到圖像模型後，以「… + 修正」為新圖片評分。","Засварын промпт бэлэн. Зураг үүсгэгч загварт хуулаад, шинэ зургийг “… + засвар” гэж үнэлнэ үү."],
+"sc.copied":["Results copied. Paste them into a sheet or your report.","結果已複製，可貼到試算表或報告中。","Үр дүнг хууллаа. Хүснэгт эсвэл тайландаа буулгана уу."],"sc.copybox":["Copy the results from the box below (Ctrl+C).","請從下方框中複製結果（Ctrl+C）。","Доорх хайрцгаас үр дүнг хуулна уу (Ctrl+C)."]
+};
+const LI=()=>Math.max(0,LANGS.findIndex(l=>l[0]==LANG));
+function tx(k,v){const e=D[k];let s=e?(e[LI()]??e[0]):k;if(v)for(const[a,b]of Object.entries(v))s=s.split("{"+a+"}").join(b);return s}
+const zl=lab=>tx("z."+lab),sdn=w=>tx("sd."+w);
+const RULESD={
+zh:["每件家具都完全在房間內，且彼此不重疊。","門的開啟範圍（與門同寬的正方形）內不放任何東西，開門範圍後方 60 公分保留為入口通道。","家具之間保留至少 {walk} 公分走道，成組的家具除外：椅子與書桌、椅子與餐桌、茶几與沙發、床頭櫃與床。","床：床頭（短邊）靠牆。床尾保留 60 公分，兩側長邊各保留 50 公分上下床。單人床（寬度小於 120 公分）可一側長邊靠牆；雙人床兩側都要留空。","床頭櫃緊貼床頭旁。","衣櫃、層架、電視櫃、沙發與書桌以長邊沿牆擺放，不要側放。衣櫃、層架與電視櫃靠牆。衣櫃前方保留 60 公分（開門空間），層架前方保留 40 公分。","書桌靠牆，盡量靠窗。前方保留座椅空間：80 公分深，若椅子深度加 30 公分更大則取較大值。書桌椅放在其中並對齊書桌中央。","沙發與電視櫃面對面，中心偏差不超過 40 公分，相距 150–350 公分（中心到中心）。兩者之間只能放茶几。沙發前方保留 30 公分腿部空間。","茶几放在沙發前方 30–60 公分處，置中，長邊與沙發平行。","餐桌在放椅子的每一側保留 75 公分，椅子緊貼餐桌。","高於 110 公分的家具不擋在窗前，電視櫃也不放在窗前（避免眩光）。"],
+mn:["Тавилга бүр өрөөн дотроо бүтнээрээ байх ба хоорондоо давхцахгүй.","Хаалганы нээгдэх зайд (хаалгатай ижил өргөнтэй дөрвөлжин) юу ч тавихгүй. Түүний цаадах 60 см-ийг орох зам болгон чөлөөтэй үлдээнэ.","Тавилгын хооронд дор хаяж {walk} см гарц үлдээнэ. Хамт хэрэглэгддэг тавилга үл хамаарна: сандал ба бичгийн ширээ, сандал ба хоолны ширээ, кофены ширээ ба буйдан, орны шүүгээ ба ор.","Ор: толгой тал (богино тал) нь хананд наалдана. Хөлийн талд 60 см, урт тал бүрийн хажууд орох 50 см үлдээнэ. Нэг хүний ор (120 см-ээс нарийн) нэг урт талаараа хананд наалдаж болно; давхар орны хоёр тал чөлөөтэй байна.","Орны шүүгээ орны толгойн яг хажууд байна.","Хувцасны шүүгээ, тавиур, ТВ-ийн тавиур, буйдан, бичгийн ширээ урт талаараа хана дагуу байрлана, хажуулдахгүй. Хувцасны шүүгээ, тавиур, ТВ-ийн тавиур хананд наалдана. Хувцасны шүүгээний өмнө 60 см (хаалга нээх зай), тавиурын өмнө 40 см үлдээнэ.","Бичгийн ширээ хананд, боломжтой бол цонхны дэргэд байна. Өмнө нь сандлын зай үлдээнэ: 80 см гүн, эсвэл сандлын гүн дээр 30 см нэмсэн нь их бол түүгээр. Сандал энэ зайд, ширээний төвд байна.","Буйдан ба ТВ-ийн тавиур нүүр тулж, төвөөсөө 40 см-ээс ихгүй хазайж, 150–350 см зайтай (төвөөс төв хүртэл) байна. Тэдгээрийн хооронд зөвхөн кофены ширээ байж болно. Буйдангийн өмнө 30 см хөлийн зай үлдээнэ.","Кофены ширээ буйдангийн өмнө 30–60 см зайд, төвд, урт тал нь буйдантай зэрэгцэн байна.","Хоолны ширээ сандал тавих тал бүрдээ 75 см чөлөөтэй байх ба сандал ширээнийхээ яг хажууд байна.","110 см-ээс өндөр тавилга цонхны өмнө байхгүй, ТВ-ийн тавиурыг ч цонхны өмнө тавихгүй (гялбаа)."]};
+const rulesShown=()=>LANG=="en"?RULES():RULESD[LANG].map(s=>s.split("{walk}").join(S.walk));
+function applyStatic(){const L=LANGS[LI()];document.documentElement.lang=L[2];document.title=tx("title");
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tx(e.dataset.i));document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=tx(e.dataset.ip));document.querySelectorAll("[data-ia]").forEach(e=>e.setAttribute("aria-label",tx(e.dataset.ia)));
+ document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang==LANG))}
+const TYPES=[["bed","bed"],["nightstand","nightstand"],["wardrobe","wardrobe"],["sofa","sofa"],["coffee","coffee table"],["tv","TV unit"],["desk","desk"],["chair","chair"],["dining","dining table"],["shelf","shelf"],["other","other"]];
+const EX=[["Bed","bed",160,200,50,340,90,1],["Nightstand","nightstand",45,40,55,495,50,0],["Wardrobe","wardrobe",120,55,200,485,310,1],["Desk","desk",120,60,75,300,380,0],["Desk chair","chair",50,50,90,330,330,1],["Sofa","sofa",180,85,80,90,30,0],["TV unit","tv",120,40,50,120,400,0],["Coffee table","coffee",90,50,40,130,160,0]];
+const S={w:540,l:440,h:250,walk:60,style:"Japanese minimalist",floor:{mat:"oak",col:"#cdb28a"},wall:{mat:"paint",col:"#ebe7df"},accent:{wall:"none",col:"#b7c2ad"},doors:[{wall:"S",off:30,w:90}],wins:[{wall:"N",off:160,w:180}],items:EX.map(([name,type,w,d,h,x,y,r])=>({name,type,w,d,h,x,y,r}))};
+const fp=o=>o.r?[o.d,o.w]:[o.w,o.d],ty=a=>a.type||"other";
+const FLOORS=[["oak","Light oak planks","#cdb28a","planks"],["ash","Pale ash planks","#e3d4b8","planks"],["walnut","Walnut planks","#7b5338","planks"],["tile-white","White tiles","#ecebe6","tiles"],["tile-grey","Grey stone tiles","#a7a8a3","tiles"],["concrete","Polished concrete","#b8b5af","plain"],["carpet","Beige carpet","#cbbca3","plain"],["tatami","Tatami mats","#cfc58f","tatami"]];
+const WALLS=[["paint","Painted plaster","#ebe7df"],["wood","Wood panelling","#b88b5f"],["brick","Exposed brick","#a65b45"],["concrete","Bare concrete","#b7b4ad"],["paper","Striped wallpaper","#e5dccd"]];
+const WCOLS=[["warm white","#ebe7df"],["light grey","#d9dad7"],["greige","#cfc6b8"],["sage","#b7c2ad"],["dusty blue","#b3c3cf"],["terracotta","#c98a6b"],["charcoal","#4a4d52"]];
+const hexRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");const v=m?parseInt(m[1],16):0xcccccc;return[v>>16&255,v>>8&255,v&255]};
+const lum=h=>{const[r,g,b]=hexRgb(h);return(.299*r+.587*g+.114*b)/255};
+const lineCol=(h,a)=>lum(h)<.4?"rgba(255,255,255,"+a+")":"rgba(0,0,0,"+a+")";
+const floorPat=()=>(FLOORS.find(f=>f[0]==S.floor.mat)||FLOORS[0])[3];
+/* floor joints as plan segments [[x,y],[x,y]] */
+function floorLines(){const P=floorPat(),L=[],W=S.w,H=S.l;
+ if(P=="planks")for(let i=0,x=0;x<W;i++,x+=15){if(x>0)L.push([[x,0],[x,H]]);for(let y=(i*53)%120;y<H;y+=120)if(y>0)L.push([[x,y],[Math.min(x+15,W),y]])}
+ if(P=="tiles"){for(let x=60;x<W;x+=60)L.push([[x,0],[x,H]]);for(let y=60;y<H;y+=60)L.push([[0,y],[W,y]])}
+ if(P=="tatami"){for(let x=90;x<W;x+=90)L.push([[x,0],[x,H]]);for(let y=180;y<H;y+=180)L.push([[0,y],[W,y]])}
+ return L}
+function finishText(){const fl=FLOORS.find(f=>f[0]==S.floor.mat)||FLOORS[0],wl=WALLS.find(w=>w[0]==S.wall.mat)||WALLS[0];
+ let t="Floor: "+fl[1].toLowerCase()+(S.floor.col.toLowerCase()!=fl[2]?", "+colName(hexRgb(S.floor.col)):"")+". Walls: "+wl[1].toLowerCase()+", "+colName(hexRgb(S.wall.col))+".";
+ if(S.accent.wall!="none")t+=" Accent wall: "+wallRel(S.accent.wall)+" is "+colName(hexRgb(S.accent.col))+" ("+wl[1].toLowerCase()+").";return t}
+
+/* ---------- form ---------- */
+const EXN={en:["Bed","Nightstand","Wardrobe","Desk","Desk chair","Sofa","TV unit","Coffee table"],zh:["床","床頭櫃","衣櫃","書桌","書桌椅","沙發","電視櫃","茶几"],mn:["Ор","Орны шүүгээ","Хувцасны шүүгээ","Бичгийн ширээ","Ширээний сандал","Буйдан","ТВ-ийн тавиур","Кофены ширээ"]};
+const exItems=()=>EX.map(([n,type,w,d,h,x,y,r],i)=>({name:(EXN[LANG]||EXN.en)[i],type,w,d,h,x,y,r}));
+S.items=exItems();
+function el(t,p={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a=="on")for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(a in e&&a!="list")e[a]=v;else e.setAttribute(a,v)}e.append(...k.filter(x=>x!=null&&x!==false));return e}
+function num(o,k,lab,id){const i=el("input",{type:"number",id,inputMode:"numeric",on:{input:()=>{o[k]=+i.value;draw()}}});i.value=o[k];return el("label",{className:"f"},el("span",{},lab),i)}
+function txt(o,k,lab,id){const i=el("input",{type:"text",id,on:{input:()=>{o[k]=i.value;draw()}}});i.value=o[k];return el("label",{className:"f"},el("span",{},lab),i)}
+function colorIn(o,k,lab,id){const i=el("input",{type:"color",id,on:{input:()=>{o[k]=i.value;draw()},change:()=>rows()}});i.value=o[k];return el("label",{className:"f"},el("span",{},lab),i)}
+function pick(o,k,lab,id,opts,after,wide){const s=el("select",{id,on:{change:()=>{o[k]=s.value;if(after)after(s.value);rows();draw()}}},...opts.map(([v,l])=>el("option",{value:v,textContent:l})));s.value=o[k];return el("label",{className:wide?"f wide":"f"},el("span",{},lab),s)}
+function finishRows(){const F=$("fin");F.textContent="";
+ F.append(...[pick(S.floor,"mat",tx("f.floor"),"ff",FLOORS.map(f=>[f[0],tx("fl."+f[0])]),v=>{S.floor.col=FLOORS.find(f=>f[0]==v)[2]},1),colorIn(S.floor,"col",tx("f.floorcol"),"fc"),
+  pick(S.wall,"mat",tx("f.walls"),"wf",WALLS.map(w=>[w[0],tx("wf."+w[0])]),v=>{S.wall.col=WALLS.find(w=>w[0]==v)[2]},1),colorIn(S.wall,"col",tx("f.wallcol"),"wc"),
+  el("div",{className:"sws"},el("span",{className:"f"},tx("f.quick")),el("div",{className:"swr"},...WCOLS.map(([n,c])=>el("button",{type:"button",className:"swb",style:"background:"+c,title:tx("qc."+n),"aria-label":tx("qc",{a:tx("qc."+n)}),"aria-pressed":S.wall.col.toLowerCase()==c,on:{click:()=>{S.wall.col=c;rows();draw()}}})))),
+  pick(S.accent,"wall",tx("f.accent"),"aw",[["none",tx("none")]].concat(["N","E","S","W"].map(w=>[w,tx("aw."+w)])),null,1),
+  S.accent.wall!="none"&&colorIn(S.accent,"col",tx("f.accentcol"),"ac")].filter(Boolean))}
+function openings(list,box,kind){box.textContent="";if(!list.length)box.append(el("p",{className:"m"},tx("none."+kind)));
+ list.forEach((o,i)=>{const id=kind[0]+i,s=el("select",{id:id+"w",on:{change:()=>{o.wall=s.value;draw()}}},...["N","E","S","W"].map(w=>el("option",{value:w,textContent:tx("wl."+w)})));s.value=o.wall;
+  box.append(el("div",{className:"op"},el("label",{className:"f"},el("span",{},tx("f.wall")),s),num(o,"off",tx("f.starts"),id+"o"),num(o,"w",tx("f.width"),id+"x"),el("button",{type:"button",className:"btn quiet","aria-label":tx("rm."+kind,{n:i+1}),on:{click:()=>{list.splice(i,1);rows();draw()}}},tx("remove"))))})}
+function rows(){const R=$("room");R.textContent="";R.append(num(S,"w",tx("f.width"),"rw"),num(S,"l",tx("f.length"),"rl"),num(S,"h",tx("f.ceiling"),"rh"),num(S,"walk",tx("f.walk"),"rk"),(l=>{l.classList.add("wide");return l})(txt(S,"style",tx("f.style"),"rs")));
+ finishRows();openings(S.doors,$("doors"),"door");openings(S.wins,$("wins"),"window");
+ const I=$("items");I.textContent="";if(!S.items.length)I.append(el("p",{className:"m"},tx("none.items")));
+ S.items.forEach((o,i)=>{const id="it"+i,sw=o.im?el("img",{src:o.im.src,alt:"",className:"sw"}):el("span",{className:"sw",style:"background:"+rgbS(itemCol(o),1)});
+  const nm=el("input",{type:"text",id:id+"n","aria-label":tx("name"),on:{input:()=>{o.name=nm.value;draw()}}});nm.value=o.name;
+  const sel=el("select",{id:id+"t","aria-label":tx("typeOf",{a:o.name}),on:{change:()=>{o.type=sel.value;rows();draw()}}},...TYPES.map(([v])=>el("option",{value:v,textContent:tx("t."+v)})));sel.value=ty(o);
+  const file=el("input",{type:"file",accept:"image/*",id:id+"p",className:"vh",on:{change:()=>{const fl=file.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{o.col=avgCol(im);rows();draw()};im.src=rd.result;o.im=im};rd.readAsDataURL(fl)}}});
+  I.append(el("div",{className:"item"},el("div",{className:"ih"},sw,nm,sel),
+   el("div",{className:"g3"},num(o,"w",tx("f.width"),id+"w"),num(o,"d",tx("f.depth"),id+"d"),num(o,"h",tx("f.height"),id+"h")),
+   el("div",{className:"ia"},el("label",{className:"btn quiet",htmlFor:id+"p"},file,tx(o.im?"changePhoto":"addPhoto")),
+    el("button",{type:"button",className:"btn quiet",on:{click:()=>{o.r=o.r?0:1;draw()}}},tx("turn90")),
+    el("button",{type:"button",className:"btn quiet","aria-label":tx("rm.item",{a:o.name}),on:{click:()=>{S.items.splice(i,1);rows();draw()}}},tx("remove")),
+    el("details",{},el("summary",{},tx("position")),el("div",{className:"g3"},num(o,"x",tx("f.x"),id+"x"),num(o,"y",tx("f.y"),id+"y"))))))});
+ scoreRows()}
+$("addD").onclick=()=>{S.doors.push({wall:"N",off:50,w:90});rows();draw()};
+$("addW").onclick=()=>{S.wins.push({wall:"E",off:50,w:120});rows();draw()};
+$("addI").onclick=()=>{S.items.push({name:tx("newItem",{n:S.items.length+1}),type:"other",w:100,d:60,h:80,x:0,y:0,r:0});rows();draw();const n=$("it"+(S.items.length-1)+"n");if(n){n.focus();n.select()}};
+let WHYN=null;
+$("ex").onclick=()=>{Object.assign(S,{w:540,l:440,h:250,doors:[{wall:"S",off:30,w:90}],wins:[{wall:"N",off:160,w:180}],items:exItems()});$("why").textContent="";WHYN=null;rows();draw()};
+let clrArm=false;$("clr").onclick=()=>{if(!clrArm){clrArm=true;$("clr").textContent=tx("again");setTimeout(()=>{clrArm=false;$("clr").textContent=tx("clr")},3000);return}clrArm=false;$("clr").textContent=tx("clr");S.items=[];$("why").textContent="";WHYN=null;rows();draw();setStep("furn")};
+
+/* ---------- geometry ---------- */
+const ov=(a,b,c,d,e,f,g,h)=>a<e+g&&a+c>e&&b<f+h&&b+d>f,ovR=(A,B)=>ov(A[0],A[1],A[2],A[3],B[0],B[1],B[2],B[3]);
+const inside=(A,Z)=>A[0]>=Z[0]&&A[1]>=Z[1]&&A[0]+A[2]<=Z[0]+Z[2]&&A[1]+A[3]<=Z[1]+Z[3];
+const gapRR=(A,B)=>Math.hypot(Math.max(B[0]-(A[0]+A[2]),A[0]-(B[0]+B[2]),0),Math.max(B[1]-(A[1]+A[3]),A[1]-(B[1]+B[3]),0));
+const box=a=>{const[f,g]=fp(a);return{t:ty(a),x:a.x,y:a.y,f,g,h:a.h,name:a.name}},rc=b=>[b.x,b.y,b.f,b.g],ctr=b=>[b.x+b.f/2,b.y+b.g/2];
+const swingR=d=>{const w=d.w;return{N:[d.off,0,w,w],S:[d.off,S.l-w,w,w],W:[0,d.off,w,w],E:[S.w-w,d.off,w,w]}[d.wall]};
+const entryR=d=>{const w=d.w,E=60;return{N:[d.off,w,w,E],S:[d.off,S.l-w-E,w,E],W:[w,d.off,E,w],E:[S.w-w-E,d.off,E,w]}[d.wall]};
+const OPP={N:"S",S:"N",W:"E",E:"W"},PERP={N:["W","E"],S:["W","E"],W:["N","S"],E:["N","S"]},FRONT={W:[1,0],E:[-1,0],N:[0,1],S:[0,-1]};
+const avail=(sd,x,y,f,g)=>({N:y,S:S.l-y-g,W:x,E:S.w-x-f})[sd];
+const sideR=(sd,x,y,f,g,D)=>({N:[x,y-D,f,D],S:[x,y+g,f,D],W:[x-D,y,D,g],E:[x+f,y,D,g]})[sd];
+/* the wall an item backs onto: the nearest wall; in a corner, the wall along its long side */
+function nearWall(x,y,f,g){const c=[["W",x,g],["N",y,f],["E",S.w-x-f,g],["S",S.l-y-g,f]],tc=c.filter(p=>p[1]<=5);if(tc.length>1){tc.sort((p,q)=>q[2]-p[2]);return[tc[0][0],tc[0][1]]}c.sort((p,q)=>p[1]-q[1]);return[c[0][0],c[0][1]]}
+/* a bed backs onto the wall at one of its short sides (the head) */
+function backOf(t,x,y,f,g){if(t=="bed"){if(f<=g){const n=y,s=S.l-y-g;return n<=s?["N",n]:["S",s]}const w=x,e=S.w-x-f;return w<=e?["W",w]:["E",e]}return nearWall(x,y,f,g)}
+function nearWin(x,y,f,g,slack){for(const[w,dist]of[["W",x],["N",y],["E",S.w-x-f],["S",S.l-y-g]]){if(dist>slack)continue;const[a,b]=w=="N"||w=="S"?[x,x+f]:[y,y+g];if(S.wins.some(q=>q.wall==w&&a<q.off+q.w&&b>q.off))return w}return null}
+
+/* ---------- design rules ---------- */
+const RULES=()=>[
+ "Every item stays fully inside the room, and nothing overlaps.",
+ "Nothing goes in a door’s swing (a square as wide as the door). The 60 cm just past the swing stays clear as the way in.",
+ "Leave a walkway of at least "+S.walk+" cm between items, except items that belong together: chair and desk, chairs and dining table, coffee table and sofa, nightstand and bed.",
+ "Beds: the head (a short side) goes against a wall. Keep 60 cm free at the foot and 50 cm beside each long side to get in. A single bed (under 120 cm wide) may have one long side against the wall; a double bed should be free on both sides.",
+ "Nightstands go right beside the head of the bed.",
+ "Wardrobes, shelves, TV units, sofas and desks stand with their long side along the wall, not sideways. Wardrobes, shelves and TV units go against a wall. Keep 60 cm free in front of a wardrobe (door space) and 40 cm in front of a shelf.",
+ "Desks go against a wall, next to a window if possible. Keep a chair space in front: 80 cm deep, or the chair’s depth + 30 cm if larger. The desk chair goes in it, centred on the desk.",
+ "The sofa and the TV unit face each other, within 40 cm of centred and 150–350 cm apart (centre to centre). Nothing except the coffee table stands between them. Keep 30 cm of legroom in front of the sofa.",
+ "The coffee table goes 30–60 cm in front of the sofa, centred on it, with its long side along the sofa.",
+ "Dining tables keep 75 cm free on each side where chairs go; the chairs go right next to the table.",
+ "Items taller than 110 cm do not stand in front of a window, and the TV unit is not placed in front of a window (glare)."];
+const WALLY=new Set(["bed","wardrobe","sofa","shelf","desk","tv"]),PR={bed:0,wardrobe:1,sofa:2,desk:3,tv:4,dining:5,shelf:6,coffee:7,other:8,nightstand:9,chair:11};
+const PAIRS=[["chair","desk"],["chair","dining"],["chair","chair"],["coffee","sofa"],["nightstand","bed"]],isPair=(t,u)=>PAIRS.some(([p,q])=>(t==p&&u==q)||(t==q&&u==p));
+const sideways=(t,x,y,f,g)=>{if(t=="bed"||!WALLY.has(t))return false;const bk=backOf(t,x,y,f,g)[0],ns=bk=="N"||bk=="S";return(ns?g:f)>(ns?f:g)+1};
+const fdep=()=>Math.max(80,...S.items.filter(c=>ty(c)=="chair").map(c=>Math.min(c.w,c.d)+30));
+/* spaces an item keeps free; allow = types that may stand in it; wallOk = it may run into a wall */
+function zones(t,x,y,f,g){const bk=backOf(t,x,y,f,g)[0],fr=OPP[bk],Z=[],add=(sd,D,lab,allow,wallOk,kind)=>Z.push({sd,D,r:sideR(sd,x,y,f,g,D),lab,allow,wallOk,kind});
+ if(t=="wardrobe")add(fr,60,"door space",[],false);
+ if(t=="shelf")add(fr,40,"access space",[],false);
+ if(t=="desk")add(fr,fdep(),"chair space",["chair"],false);
+ if(t=="sofa")add(fr,30,"legroom",[],false);
+ if(t=="bed"){add(fr,60,"foot space",[],false);PERP[bk].forEach(sd=>add(sd,50,"bedside space",["nightstand"],true,"bedside"))}
+ if(t=="dining")["N","S","W","E"].forEach(sd=>add(sd,75,"chair space",["chair"],true,"dining"));
+ return Z}
+const faceAt=(B,v)=>v[0]==1?B.x+B.f:v[0]==-1?B.x:v[1]==1?B.y+B.g:B.y;
+function tvRel(So,Tv){const sv=FRONT[backOf("sofa",So.x,So.y,So.f,So.g)[0]],tv=FRONT[backOf("tv",Tv.x,Tv.y,Tv.f,Tv.g)[0]],c1=ctr(So),c2=ctr(Tv),dx=c2[0]-c1[0],dy=c2[1]-c1[1],along=dx*sv[0]+dy*sv[1],lat=Math.abs(dx*sv[1]+dy*sv[0]);
+ const facing=sv[0]==-tv[0]&&sv[1]==-tv[1]&&along>0&&!sideways("sofa",So.x,So.y,So.f,So.g)&&!sideways("tv",Tv.x,Tv.y,Tv.f,Tv.g);let view=null;
+ if(facing){const a=faceAt(So,sv),b=faceAt(Tv,tv),lo=Math.min(a,b),hi=Math.max(a,b);view=sv[0]?[lo,Tv.y,hi-lo,Tv.g]:[Tv.x,lo,Tv.f,hi-lo]}
+ return{facing,along,lat,view,score:facing?40-lat*.4-(along<150?(150-along)*.3:along>350?(along-350)*.8:0):-10}}
+function coffeeRel(C,So){const sv=FRONT[backOf("sofa",So.x,So.y,So.f,So.g)[0]],fs=faceAt(So,sv),near=sv[0]==1?C.x:sv[0]==-1?C.x+C.f:sv[1]==1?C.y:C.y+C.g,gap=(near-fs)*(sv[0]+sv[1]),c1=ctr(So),c2=ctr(C),lat=Math.abs((c2[0]-c1[0])*sv[1]+(c2[1]-c1[1])*sv[0]);
+ const aligned=sv[1]!=0?C.f>=C.g:C.g>=C.f;
+ return{ok:gap>=30&&gap<=60&&lat<=30&&aligned,gap,lat,aligned,score:(gap<0?-10:Math.max(-10,40-Math.abs(gap-42)*.8-lat*.5))-(aligned?0:20)}}
+function standRel(N,B){const hb=backOf("bed",B.x,B.y,B.f,B.g)[0];let best=1e9;
+ for(const sd of PERP[hb]){const gap=sd=="W"?B.x-(N.x+N.f):sd=="E"?N.x-(B.x+B.f):sd=="N"?B.y-(N.y+N.g):N.y-(B.y+B.g),head=hb=="N"?Math.abs(N.y-B.y):hb=="S"?Math.abs(N.y+N.g-B.y-B.g):hb=="W"?Math.abs(N.x-B.x):Math.abs(N.x+N.f-B.x-B.f);if(gap>=0)best=Math.min(best,gap+head)}
+ return{ok:best<=15,score:best<=15?50-best:-Math.min(best,300)*.05}}
+function bedRel(B){const[hb,hd]=backOf("bed",B.x,B.y,B.f,B.g);let free=0;PERP[hb].forEach(sd=>{if(avail(sd,B.x,B.y,B.f,B.g)>=50)free++});return{hb,hd,dbl:Math.min(B.f,B.g)>=120,free}}
+const nearestOf=(b,list)=>{let m=null,md=1e9;list.forEach(c=>{const d=Math.hypot(ctr(b)[0]-ctr(c)[0],ctr(b)[1]-ctr(c)[1]);if(d<md){md=d;m=c}});return m};
+
+/* ---------- checker ---------- */
+function check(){const o=[],E=(t,k,v)=>o.push({t,m:tx(k,v)}),Bx=S.items.map(box),R=Math.round;
+ Bx.forEach(b=>{if(b.x<0||b.y<0||b.x+b.f>S.w||b.y+b.g>S.l)E("err","c.out",{a:b.name})});
+ S.doors.forEach((d,n)=>Bx.forEach(b=>{if(ovR(rc(b),swingR(d)))E("err","c.swing",{a:b.name,n:n+1});else if(ovR(rc(b),entryR(d)))E("wn","c.entry",{a:b.name,n:n+1})}));
+ for(let i=0;i<Bx.length;i++)for(let j=i+1;j<Bx.length;j++){const a=Bx[i],b=Bx[j];if(ovR(rc(a),rc(b)))E("err","c.overlap",{a:a.name,b:b.name});else{const gp=gapRR(rc(a),rc(b));if(gp>0&&gp<S.walk&&!isPair(a.t,b.t))E("wn","c.gap",{a:a.name,b:b.name,g:R(gp),w:S.walk})}}
+ Bx.forEach(b=>zones(b.t,b.x,b.y,b.f,b.g).forEach(z=>{const av=avail(z.sd,b.x,b.y,b.f,b.g);
+  if(av<z.D){if(!z.wallOk)E("err","c.zonewall",{a:b.name,d:R(z.D),z:zl(z.lab),v:Math.max(0,R(av))});else if(av>5)E("wn",z.kind=="bedside"?"c.bedside":"c.dining",{a:b.name,v:R(av),s:sdn(z.sd)})}
+  Bx.forEach(c=>{if(c!==b&&!z.allow.includes(c.t)&&ovR(rc(c),z.r))E("err","c.inzone",{c:c.name,z:zl(z.lab),a:b.name})});
+  S.doors.forEach((d,n)=>{if(ovR(z.r,swingR(d)))E("wn","c.doorzone",{n:n+1,z:zl(z.lab),a:b.name})})}));
+ Bx.filter(b=>b.t=="bed").forEach(b=>{const B=bedRel(b);if(B.hd>10)E("wn","c.bedhead",{a:b.name});if(B.free==0)E("err","c.bednoside",{a:b.name});else if(B.dbl&&B.free<2)E("wn","c.bedone",{a:b.name})});
+ Bx.filter(b=>b.t=="nightstand").forEach(n=>{const beds=Bx.filter(b=>b.t=="bed");if(beds.length&&!beds.some(B=>standRel(n,B).ok))E("wn","c.stand",{a:n.name})});
+ if(Bx.some(c=>c.t=="chair"))Bx.filter(b=>b.t=="desk").forEach(dk=>{const z=zones("desk",dk.x,dk.y,dk.f,dk.g)[0].r;if(!Bx.some(c=>c.t=="chair"&&ovR(rc(c),z)))E("wn","c.nochair",{a:dk.name})});
+ Bx.filter(b=>b.t=="tv").forEach(tv=>{const so=nearestOf(tv,Bx.filter(c=>c.t=="sofa"));if(!so)return;const P=tvRel(so,tv);
+  if(!P.facing)E("wn","c.noface",{a:so.name,b:tv.name});
+  else{if(P.lat>40)E("wn","c.offc",{a:tv.name,v:R(P.lat),b:so.name});if(P.along<150||P.along>350)E("wn","c.dist",{a:so.name,b:tv.name,v:R(P.along)});
+   Bx.forEach(c=>{if(c!==so&&c!==tv&&c.t!="coffee"&&ovR(rc(c),P.view))E("err","c.view",{c:c.name,a:so.name,b:tv.name})})}});
+ Bx.filter(b=>b.t=="coffee").forEach(c=>{const so=nearestOf(c,Bx.filter(s=>s.t=="sofa"));if(so){const C=coffeeRel(c,so);if(!C.ok)E("wn",C.aligned?"c.coffee":"c.coffeeside",{a:c.name,b:so.name})}});
+ Bx.filter(b=>["wardrobe","shelf","tv"].includes(b.t)&&nearWall(b.x,b.y,b.f,b.g)[1]>10).forEach(b=>E("wn","c.nowall",{a:b.name}));
+ Bx.filter(b=>sideways(b.t,b.x,b.y,b.f,b.g)&&nearWall(b.x,b.y,b.f,b.g)[1]<=10).forEach(b=>E("wn","c.sideways",{a:b.name}));
+ Bx.filter(b=>b.t=="tv"&&nearWin(b.x,b.y,b.f,b.g,15)).forEach(b=>E("wn","c.tvwin",{a:b.name}));
+ Bx.filter(b=>b.h>110).forEach(b=>{const w=nearWin(b.x,b.y,b.f,b.g,60);if(w)E("wn","c.tall",{a:b.name,h:b.h,w:sdn(w)})});
+ return o}
+
+/* ---------- drawing ---------- */
+function flagged(){const names=S.items.map(a=>a.name).filter(Boolean).sort((a,b)=>b.length-a.length),m={};
+ check().forEach(x=>{let t=x.m;names.forEach(n=>{if(t.includes(n)){if(m[n]!="err")m[n]=x.t;t=t.split(n).join("\u0000")}})});return m}
+function plan(){const c=$("pl");if($("vplan").hidden)return;const U=2,cw=Math.max(300,c.clientWidth||600),g=c.getContext("2d"),M=44*U;c.width=Math.round(cw*U);const k=(c.width-2*M)/S.w;c.height=Math.round(S.l*k+2*M);
+ const ink=cs("--fg"),paper=cs("--card"),floor=cs("--floor"),red=cs("--bad"),amber=cs("--wn"),blue=cs("--win"),mut=cs("--mut"),flag=flagged(),X=v=>v*k,WT=7*U,FONT=(w,s)=>w+" "+s*U+"px Archivo, system-ui, sans-serif";
+ const line=(p,q,col,lw,dash)=>{g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+ const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,Math.min(r,w/2,h/2));else g.rect(x,y,w,h)};
+ g.setTransform(1,0,0,1,0,0);g.fillStyle=paper;g.fillRect(0,0,c.width,c.height);g.translate(M,M);
+ g.fillStyle=S.floor.col;g.fillRect(0,0,X(S.w),X(S.l));{const lc=lineCol(S.floor.col,.16);floorLines().forEach(([p,q])=>line([X(p[0]),X(p[1])],[X(q[0]),X(q[1])],lc,U))}
+ /* spaces kept free */
+ g.save();g.font=FONT(500,10);g.fillStyle=mut;
+ S.items.forEach(a=>{const b=box(a);zones(b.t,b.x,b.y,b.f,b.g).forEach(z=>{const x0=Math.max(0,z.r[0]),y0=Math.max(0,z.r[1]),x1=Math.min(S.w,z.r[0]+z.r[2]),y1=Math.min(S.l,z.r[1]+z.r[3]);if(x1-x0<8||y1-y0<8)return;g.setLineDash([5*U,4*U]);g.lineWidth=1.2*U;g.strokeStyle=mut;g.strokeRect(X(x0),X(y0),X(x1-x0),X(y1-y0));g.setLineDash([]);g.fillText(zl(z.lab),X(x0)+4*U,X(y1)-4*U)})});
+ S.doors.forEach(d=>{const E=entryR(d);g.setLineDash([2*U,4*U]);g.strokeStyle=mut;g.lineWidth=1.2*U;g.strokeRect(X(E[0]),X(E[1]),X(E[2]),X(E[3]));g.setLineDash([]);g.fillText(tx("wayin"),X(E[0])+4*U,X(E[1]+E[3])-4*U)});g.restore();
+ /* walls, windows, doors */
+ g.strokeStyle=ink;g.lineWidth=WT;g.strokeRect(-WT/2,-WT/2,X(S.w)+WT,X(S.l)+WT);
+ const segAt=(w,a,b)=>w=="N"?[[X(a),0],[X(b),0]]:w=="S"?[[X(a),X(S.l)],[X(b),X(S.l)]]:w=="W"?[[0,X(a)],[0,X(b)]]:[[X(S.w),X(a)],[X(S.w),X(b)]],OUT={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]};
+ const sh=(p,n,s)=>[p[0]+n[0]*s,p[1]+n[1]*s];
+ ["N","E","S","W"].forEach(w=>{const[p1,p2]=segAt(w,0,w=="N"||w=="S"?S.w:S.l),n=OUT[w],inn=[-n[0],-n[1]];line(sh(p1,inn,2.5*U),sh(p2,inn,2.5*U),S.accent.wall==w?S.accent.col:S.wall.col,5*U)});
+ S.wins.forEach(q=>{const[p1,p2]=segAt(q.wall,q.off,q.off+q.w),n=OUT[q.wall];line(sh(p1,n,WT/2),sh(p2,n,WT/2),paper,WT+2*U);[0,WT/2,WT].forEach(s=>line(sh(p1,n,s),sh(p2,n,s),blue,1.5*U))});
+ S.doors.forEach(d=>{const[p1,p2]=segAt(d.wall,d.off,d.off+d.w),n=OUT[d.wall],inn=[-n[0],-n[1]],r=X(d.w),leaf=sh(p1,inn,r),a0=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),a1=Math.atan2(inn[1],inn[0]);
+  line(sh(p1,n,WT/2),sh(p2,n,WT/2),paper,WT+2*U);g.beginPath();g.moveTo(p1[0],p1[1]);g.arc(p1[0],p1[1],r,Math.min(a0,a1),Math.max(a0,a1));g.closePath();g.fillStyle="rgba(207,49,56,.08)";g.fill();
+  g.beginPath();g.arc(p1[0],p1[1],r,Math.min(a0,a1),Math.max(a0,a1));g.setLineDash([4*U,3*U]);g.strokeStyle=ink;g.lineWidth=U;g.stroke();g.setLineDash([]);line(p1,leaf,ink,2.5*U)});
+ /* furniture */
+ S.items.forEach(a=>{const[f,h]=fp(a),x=X(a.x),y=X(a.y),w=X(f),hh=X(h),fl=flag[a.name];
+  g.save();rr(x,y,w,hh,3*U);g.fillStyle=rgbS(itemCol(a),1);g.fill();
+  if(a.im&&a.im.complete&&a.im.naturalWidth){g.clip();const s=Math.max(w/a.im.naturalWidth,hh/a.im.naturalHeight);g.drawImage(a.im,x+(w-a.im.naturalWidth*s)/2,y+(hh-a.im.naturalHeight*s)/2,a.im.naturalWidth*s,a.im.naturalHeight*s)}g.restore();
+  rr(x,y,w,hh,3*U);g.lineWidth=fl=="err"?3.5*U:fl=="wn"?2.5*U:1.2*U;g.strokeStyle=fl=="err"?red:fl=="wn"?amber:"rgba(0,0,0,.55)";g.setLineDash(fl=="wn"?[6*U,4*U]:[]);g.stroke();g.setLineDash([]);
+  g.font=FONT(650,11);const tw=g.measureText(a.name).width,lx=x+w/2,ly=y+hh/2;rr(lx-tw/2-6*U,ly-9.5*U,tw+12*U,19*U,9.5*U);g.fillStyle="rgba(255,255,255,.9)";g.fill();g.fillStyle="#1c2127";g.textAlign="center";g.textBaseline="middle";g.fillText(a.name,lx,ly+.5*U);
+  if(fl=="err"){g.beginPath();g.arc(x+w,y,8*U,0,7);g.fillStyle=red;g.fill();g.fillStyle="#fff";g.font=FONT(800,11);g.fillText("!",x+w,y+.5*U)}g.textAlign="left";g.textBaseline="alphabetic"});
+ /* compass letters and size */
+ g.fillStyle=mut;g.font=FONT(650,12);g.textBaseline="middle";const o=WT+14*U;g.textAlign="center";[["N",X(S.w)/2,-o],["S",X(S.w)/2,X(S.l)+o],["W",-o,X(S.l)/2],["E",X(S.w)+o,X(S.l)/2]].forEach(([t,x,y])=>g.fillText(tx("cp."+t),x,y));
+ g.textAlign="left";g.fillText(tx("size",{w:S.w,l:S.l}),-WT,-o);g.textAlign="right";g.fillText(tx("ceil",{h:S.h}),X(S.w)+WT,-o);g.textAlign="left";g.textBaseline="alphabetic"}
+function view3(){const c=$("v3"),g=c.getContext("2d"),W=640,H=420;g.clearRect(0,0,W,H);const th=+$("ang").value*Math.PI/180,co=Math.cos(th),si=Math.sin(th);
+ const P=(x,y,z)=>{const a=x*co-y*si,b=x*si+y*co;return[(a-b)*.866,(a+b)*.5-z]};const pts=[];[[0,0],[S.w,0],[0,S.l],[S.w,S.l]].forEach(([x,y])=>pts.push(P(x,y,0),P(x,y,120)));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),k=Math.min((W-40)/(Math.max(...xs)-mx),(H-40)/(Math.max(...ys)-my));
+ const T=(x,y,z)=>{const p=P(x,y,z);return[20+(p[0]-mx)*k,20+(p[1]-my)*k]};const poly=(a,f,s)=>{g.beginPath();a.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.stroke()}};
+ poly([T(0,0,0),T(S.w,0,0),T(S.w,S.l,0),T(0,S.l,0)],S.floor.col,cs("--fg"));g.strokeStyle=cs("--mut");[[0,0],[S.w,0],[0,S.l],[S.w,S.l]].forEach(([x,y])=>{const a=T(x,y,0),b=T(x,y,120);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+ const cen=a=>{const[f,h]=fp(a),x=a.x+f/2,y=a.y+h/2;return x*(co+si)+y*(co-si)};
+ S.items.map((a,i)=>[a,i]).sort((p,q)=>cen(p[0])-cen(q[0])).forEach(([a,i])=>{const[f,d]=fp(a),x0=a.x,y0=a.y,x1=x0+f,y1=y0+d,h=a.h,H0=i*67%360;
+  [[1,0,[x1,y0],[x1,y1]],[-1,0,[x0,y0],[x0,y1]],[0,1,[x0,y1],[x1,y1]],[0,-1,[x0,y0],[x1,y0]]].forEach(([nx,ny,p,q])=>{if((nx*co-ny*si)+(nx*si+ny*co)>0)poly([T(p[0],p[1],0),T(q[0],q[1],0),T(q[0],q[1],h),T(p[0],p[1],h)],"hsl("+H0+",45%,"+(nx?38:46)+"%)","#0007")});
+  poly([T(x0,y0,h),T(x1,y0,h),T(x1,y1,h),T(x0,y1,h)],"hsl("+H0+",45%,62%)","#0007");const t=T(x0+f/2,y0+d/2,h);g.fillStyle="#000";g.font="12px system-ui";g.textAlign="center";g.fillText(a.name,t[0],t[1]+4);g.textAlign="left"})}
+function res(){const r=check(),d=$("res");d.textContent="";
+ if(!S.items.length){d.append(el("p",{className:"st"},el("span",{className:"dot"}),tx("st.empty")));return}
+ const ne=r.filter(x=>x.t=="err").length,nw=r.length-ne,st=ne?"bad":nw?"warn":"good";
+ d.append(el("p",{className:"st "+st},el("span",{className:"dot"}),!r.length?tx("st.pass"):[ne?tx(ne==1?"st.err1":"st.errN",{n:ne}):"",nw?tx(nw==1?"st.wn1":"st.wnN",{n:nw}):""].filter(Boolean).join(tx("st.and"))));
+ if(r.length)d.append(el("ul",{className:"probs"},...r.map(x=>el("li",{className:x.t},el("b",{},tx(x.t=="err"?"lb.err":"lb.wn")),x.m))))}
+let VIEW="plan";
+function draw(){plan();if(!$("v3d").hidden)view3();if(!$("vcam").hidden)renderCam();res()}
+$("ang").oninput=view3;
+/* ---------- auto-placer ---------- */
+function sc(a,x,y,r,placed){const f=r?a.d:a.w,g=r?a.w:a.d,t=ty(a),me={t,x,y,f,g,h:a.h},R=[x,y,f,g];
+ if(x<0||y<0||x+f>S.w||y+g>S.l)return null;for(const d of S.doors)if(ovR(R,swingR(d)))return null;
+ let s=0;const Z=zones(t,x,y,f,g);
+ for(const b of placed){const B=rc(b);if(ovR(R,B))return null;const gp=gapRR(R,B);
+  if(gp<S.walk&&!isPair(t,b.t)){const soft=WALLY.has(t)&&WALLY.has(b.t)&&t!="desk"&&b.t!="desk";s-=(S.walk-gp)*(soft?.15:.6)}
+  for(const z of b.Z)if(!z.allow.includes(t)&&ovR(R,z.r))s-=45;
+  for(const z of Z)if(!z.allow.includes(b.t)&&ovR(B,z.r))s-=45}
+ for(const z of Z){const av=avail(z.sd,x,y,f,g);if(av<z.D){if(!z.wallOk)s-=15+(z.D-av)*.3;else if(av>5)s-=(z.D-av)*.25}for(const d of S.doors)if(ovR(z.r,swingR(d)))s-=25}
+ for(const d of S.doors){if(ovR(R,entryR(d)))s-=30;const cx=d.wall=="W"?0:d.wall=="E"?S.w:d.off+d.w/2,cy=d.wall=="N"?0:d.wall=="S"?S.l:d.off+d.w/2,m=S.walk/2;if(ov(x,y,f,g,Math.min(cx,S.w/2)-m,Math.min(cy,S.l/2)-m,Math.abs(cx-S.w/2)+2*m,Math.abs(cy-S.l/2)+2*m))s-=15}
+ const nw=nearWall(x,y,f,g);
+ if(WALLY.has(t)&&t!="bed"){s+=30-Math.min(nw[1],80)*.4;if(sideways(t,x,y,f,g))s-=25}
+ if(t=="bed"){const B=bedRel(me);s+=B.hd<=5?35:-Math.min(B.hd,100)*.3;if(B.free==0)s-=60;else if(B.dbl&&B.free<2)s-=20}
+ if(t=="desk"&&nearWin(x,y,f,g,15))s+=28;
+ if(a.h>110&&nearWin(x,y,f,g,60))s-=30;
+ if(t=="tv"&&nearWin(x,y,f,g,15))s-=35;
+ if(t=="sofa"||t=="tv"){const o=placed.find(b=>b.t==(t=="sofa"?"tv":"sofa"));if(o){const P=t=="sofa"?tvRel(me,o):tvRel(o,me);s+=P.score;if(P.view)for(const b of placed)if(b!==o&&b.t!="coffee"&&ovR(rc(b),P.view))s-=45}}
+ if(t!="coffee"&&t!="sofa"&&t!="tv"){const so=placed.find(b=>b.t=="sofa"),tv=placed.find(b=>b.t=="tv");if(so&&tv){const P=tvRel(so,tv);if(P.view&&ovR(R,P.view))s-=45}}
+ if(t=="coffee"){const so=placed.find(b=>b.t=="sofa");if(so)s+=coffeeRel(me,so).score;else s-=Math.hypot(x+f/2-S.w/2,y+g/2-S.l/2)*.05}
+ if(t=="dining")s-=Math.hypot(x+f/2-S.w/2,y+g/2-S.l/2)*.05;
+ if(t=="nightstand"){const beds=placed.filter(b=>b.t=="bed");if(beds.length)s+=Math.max(...beds.map(B=>standRel(me,B).score))}
+ if(t=="chair"){let got=false;
+  for(const dk of placed.filter(b=>b.t=="desk")){const z=dk.Z[0].r;if(placed.some(c=>c.t=="chair"&&ovR(rc(c),z)))continue;
+   if(inside(R,z)){const hb=nearWall(dk.x,dk.y,dk.f,dk.g)[0],ns=hb=="N"||hb=="S",along=ns?(x+f/2)-(dk.x+dk.f/2):(y+g/2)-(dk.y+dk.g/2);s+=70-Math.abs(along)*.5-gapRR(R,rc(dk))*.6;got=true;break}}
+  if(!got)for(const tb of placed.filter(b=>b.t=="dining"))if(gapRR(R,rc(tb))<=10&&tb.Z.some(z=>inside(R,z.r))){s+=40;break}}
+ return s}
+function autoPlace(){const its=S.items;if(!its.length)return;let best=null,t0=Date.now(),n=0;
+ while(n<12||(Date.now()-t0<2500&&n<80)){n++;const ord=its.map(a=>[a,(PR[ty(a)]??8)+Math.random()*(n==1?0:2.2)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);const placed=[],pos=new Map();let tot=0;
+  const done=new Set(),put=(a,p)=>{pos.set(a,p);done.add(a);const f=p.r?a.d:a.w,g=p.r?a.w:a.d,t=ty(a);placed.push({t,x:p.x,y:p.y,f,g,h:a.h,name:a.name,Z:zones(t,p.x,p.y,f,g)});tot+=p.raw};
+  for(const a of ord){if(done.has(a))continue;let bc=null;const tvA=ty(a)=="sofa"?its.find(o=>ty(o)=="tv"&&!done.has(o)):null;
+   for(const r of [0,1]){const f=r?a.d:a.w,g=r?a.w:a.d,xs=[],ys=[];for(let x=0;x<=S.w-f;x+=10)xs.push(x);xs.push(S.w-f);for(let y=0;y<=S.l-g;y+=10)ys.push(y);ys.push(S.l-g);
+    for(const x of xs)for(const y of ys){const v=sc(a,x,y,r,placed);if(v==null)continue;const tp=tvA?tvFor(a,x,y,r,tvA,placed):null,w=v+(tp?tp.raw:0)+Math.random()*6;if(!bc||w>bc.v)bc={v:w,x,y,r,raw:v,tp}}}
+   if(bc){put(a,bc);if(bc.tp)put(tvA,bc.tp)}else tot-=500}
+  const keep=its.map(a=>[a.x,a.y,a.r]);its.forEach(a=>{const b=pos.get(a);if(b){a.x=b.x;a.y=b.y;a.r=b.r}});const k=cost();its.forEach((a,i)=>{[a.x,a.y,a.r]=keep[i]});
+  if(!best||k<best.k||(k==best.k&&tot>best.tot))best={tot,pos,k}}
+ const un=[];its.forEach(a=>{const b=best.pos.get(a);if(b){a.x=b.x;a.y=b.y;a.r=b.r}else un.push(a.name)});
+ const moved=polish();rows();draw();why(un.filter(nm=>!moved.has(nm)),n)}
+const cost=()=>check().reduce((s,x)=>s+(x.t=="err"?10:1),0);
+/* polish: move one item at a time to whichever of its best-scoring spots lowers the checker count */
+function polish(){const moved=new Set();for(let pass=0;pass<3;pass++){let better=false;
+ for(const a of S.items){const others=S.items.filter(o=>o!==a).map(o=>{const b=box(o);b.Z=zones(b.t,b.x,b.y,b.f,b.g);return b}),old=[a.x,a.y,a.r],cands=[];let bk=cost(),bp=null;if(bk==0)return moved;
+  for(const r of [0,1]){const f=r?a.d:a.w,g=r?a.w:a.d;for(let x=0;x<=S.w-f;x+=10)for(let y=0;y<=S.l-g;y+=10){const v=sc(a,x,y,r,others);if(v!=null)cands.push([v,x,y,r])}}
+  cands.sort((p,q)=>q[0]-p[0]);for(const c of cands.slice(0,30)){a.x=c[1];a.y=c[2];a.r=c[3];const k=cost();if(k<bk){bk=k;bp=c}}
+  if(bp){a.x=bp[1];a.y=bp[2];a.r=bp[3];better=true;moved.add(a.name)}else[a.x,a.y,a.r]=old}
+ if(!better)break}return moved}
+function tvFor(a,x,y,r,T,placed){const f=r?a.d:a.w,g=r?a.w:a.d,wl=OPP[nearWall(x,y,f,g)[0]],ns=wl=="N"||wl=="S",tr=ns?(T.w>=T.d?0:1):(T.w>=T.d?1:0),tf=tr?T.d:T.w,tg=tr?T.w:T.d,pl=[...placed,{t:"sofa",x,y,f,g,h:a.h,name:a.name,Z:zones("sofa",x,y,f,g)}];let best=null;
+ for(const off of [0,-20,20,-40,40]){const tx=ns?Math.round(x+f/2-tf/2+off):wl=="W"?0:S.w-tf,yy=ns?(wl=="N"?0:S.l-tg):Math.round(y+g/2-tg/2+off),v=sc(T,tx,yy,tr,pl);if(v!=null&&(!best||v>best.raw))best={x:tx,y:yy,r:tr,raw:v}}
+ return best}
+function why(un,n){WHYN={un,n};const W=$("why");W.textContent="";W.append(el("div",{},tx("w.head",{n})));const Bx=S.items.map(box),R=Math.round;
+ Bx.forEach(b=>{if(un.includes(b.name))return;const t=b.t,L=[],[w,d]=nearWall(b.x,b.y,b.f,b.g),wallTxt=d<=5?tx("w.against",{w:sdn(w)}):tx("w.from",{d:R(d),w:sdn(w)});
+  if(t=="bed"){const B=bedRel(b);L.push(B.hd<=5?tx("w.headagainst",{w:sdn(B.hb)}):tx("w.headfrom",{d:R(B.hd),w:sdn(B.hb)}),tx(B.free==2?"w.both":B.free==1?"w.one":"w.none"))}
+  else if(t=="chair"){const dk=Bx.find(c=>c.t=="desk"&&inside(rc(b),zones("desk",c.x,c.y,c.f,c.g)[0].r)),tb=Bx.find(c=>c.t=="dining"&&gapRR(rc(b),rc(c))<=10);L.push(dk?tx("w.atdesk",{a:dk.name}):tb?tx("w.at",{a:tb.name}):wallTxt)}
+  else if(t=="nightstand"){const bd=Bx.find(c=>c.t=="bed"&&standRel(b,c).ok);L.push(bd?tx("w.beside",{a:bd.name}):wallTxt)}
+  else if(t=="coffee"){const so=nearestOf(b,Bx.filter(c=>c.t=="sofa"));if(so){const C=coffeeRel(b,so);L.push(tx("w.front",{g:R(C.gap),a:so.name}),tx(C.lat<=30?"w.centred":"w.offc"))}else L.push(wallTxt)}
+  else L.push(wallTxt);
+  if(t=="tv"&&!nearWin(b.x,b.y,b.f,b.g,15)&&S.wins.length)L.push(tx("w.noglare"));
+  if(t=="desk"&&nearWin(b.x,b.y,b.f,b.g,15))L.push(tx("w.light"));
+  if(t=="sofa"||t=="tv"){const o=nearestOf(b,Bx.filter(c=>c.t==(t=="sofa"?"tv":"sofa")));if(o){const P=t=="sofa"?tvRel(b,o):tvRel(o,b);L.push(P.facing?tx("w.faces",{a:o.name,d:R(P.along)}):tx("w.noface",{a:o.name}))}}
+  zones(t,b.x,b.y,b.f,b.g).forEach(z=>{if(!z.wallOk)L.push(tx("w.keeps",{d:R(z.D),z:zl(z.lab)}))});
+  if(t=="dining")L.push(tx("w.dining"));
+  W.append(el("div",{},"• "+b.name+": "+L.join(tx("sep"))))});
+ if(un.length)W.append(el("div",{className:"err"},tx("w.nofit",{list:un.join(tx("sep"))})))}
+$("auto").onclick=autoPlace;
+
+/* ---------- AI exchange ---------- */
+const data=()=>({room:{w:S.w,l:S.l,h:S.h},doors:S.doors,windows:S.wins,items:S.items.map(a=>({name:a.name,type:ty(a),w:a.w,d:a.d,h:a.h,x:a.x,y:a.y,r:a.r}))});
+function layoutRequest(){return "You are the layout member. Place every item in the room below. Style: "+S.style+".\nRules:\n- "+RULES().join("\n- ")+"\nHow to read the data: sizes in cm. x runs left to right, y top to bottom, and x, y is an item’s top-left corner. Walls: N = top (y = 0), S = bottom, W = left (x = 0), E = right. Footprint = w × d, or d × w when r is 1. An item’s back is the wall it is closest to and its front faces the other way; a bed’s head is the short side nearest a wall. A door at offset o with width w on wall N swings into the square x o…o+w, y 0…w (same idea on other walls). Change only x, y and r. Reply with the same JSON only.\n\n"+JSON.stringify(data())}
+$("mk").onclick=()=>{$("box").value=layoutRequest()};
+$("ap").onclick=()=>{try{const t=$("box").value,j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));let n=0;(j.items||[]).forEach(b=>{const a=S.items.find(x=>x.name==b.name);if(a){a.x=+b.x;a.y=+b.y;a.r=b.r?1:0;n++}});$("msg").textContent=tx("m.updated",{n,m:S.items.length});$("why").textContent="";rows();draw()}catch(e){$("msg").textContent=tx("m.badjson")}};
+$("cp").onclick=()=>{$("box").select();try{navigator.clipboard.writeText($("box").value).then(()=>{$("msg").textContent=tx("m.copied")}).catch(()=>{$("msg").textContent=tx("m.ctrlc")})}catch(e){$("msg").textContent=tx("m.ctrlc")}};
+/* ---------- camera view (eye level) ---------- */
+const EYE=150;
+const TCOL={bed:[226,220,208],nightstand:[170,128,88],wardrobe:[196,160,118],sofa:[128,132,140],coffee:[150,108,70],tv:[60,60,64],desk:[176,136,96],chair:[70,70,74],dining:[160,118,80],shelf:[190,150,108],other:[200,190,170]};
+const TLAB=Object.fromEntries(TYPES);
+const rgbS=(c,k)=>"rgb("+c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(",")+")";
+function avgCol(im){try{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d"),w=im.naturalWidth,h=im.naturalHeight;x.drawImage(im,w*.2,h*.2,w*.6,h*.6,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<128||(d[i]>232&&d[i+1]>232&&d[i+2]>232))continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}return n?[r/n,g/n,b/n].map(Math.round):null}catch(e){return null}}
+function colName([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,s=d?d/(1-Math.abs(2*l-1)):0;let h=0;if(d){h=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}
+ if(l>.8&&d<.13)return l>.93?"white":"off-white";
+ if(s<.1||d<.04)return l>.85?"white":l>.65?"light grey":l>.35?"grey":l>.15?"dark grey":"black";
+ let n=h<15||h>=345?"red":h<40?(l<.5?"brown":"orange"):h<65?(l<.45?"olive":"yellow"):h<160?"green":h<200?"teal":h<255?"blue":h<290?"purple":"pink";
+ if(n=="orange"&&s<.5)n=l>.7?"beige":"light brown";return(l>.72&&n!="beige"?"light ":l<.3&&n!="brown"?"dark ":"")+n}
+const itemCol=a=>a.col||TCOL[ty(a)]||TCOL.other;
+function camPose(){const sel=$("camsel").value;let C;
+ if(sel=="door"&&S.doors.length){const d=S.doors[0],m=d.off+d.w/2,i=30;C={N:[m,i],S:[m,S.l-i],W:[i,m],E:[S.w-i,m]}[d.wall]}
+ else{const k=sel=="door"?"SW":sel,i=30;C={NW:[i,i],NE:[S.w-i,i],SE:[S.w-i,S.l-i],SW:[i,S.l-i]}[k]}
+ let fx=S.w/2-C[0],fy=S.l/2-C[1];const n=Math.hypot(fx,fy)||1;fx/=n;fy/=n;
+ const clear=(x,y)=>S.items.every(a=>{const[w,d]=fp(a);return x<a.x-25||x>a.x+w+25||y<a.y-25||y>a.y+d+25});
+ for(let k=0;k<40&&!clear(C[0],C[1]);k++)C=[C[0]+fx*8,C[1]+fy*8];
+ return{C,f:[fx,fy],r:[-fy,fx]}}
+/* which way a chair faces: towards the nearest desk or dining table it stands at */
+function chairFront(b,Bx){let m=null,md=1e9;Bx.forEach(c=>{if(c.t!="desk"&&c.t!="dining")return;const d=gapRR(rc(b),rc(c));if(d<md){md=d;m=c}});if(!m||md>40)return null;const[ax,ay]=ctr(b),[bx,by]=ctr(m),dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)?(dx>0?"E":"W"):(dy>0?"S":"N")}
+const backFor=(b,Bx)=>{if(b.t=="chair"){const c=chairFront(b,Bx);if(c)return OPP[c]}return backOf(b.t,b.x,b.y,b.f,b.g)[0]};
+/* simple shapes per type, in local coords: u across the front (left to right seen from the front), v from the back, z up */
+function parts(b,Bx){const t=b.t,bk=backFor(b,Bx),ns=bk=="N"||bk=="S",W=ns?b.f:b.g,D=ns?b.g:b.f,H=b.h,P=[];
+ const map=(u0,u1,v0,v1,z0,z1,k,det)=>{let X0,X1,Y0,Y1;
+  if(bk=="N"){X0=b.x+u0;X1=b.x+u1;Y0=b.y+v0;Y1=b.y+v1}else if(bk=="S"){X0=b.x+b.f-u1;X1=b.x+b.f-u0;Y0=b.y+b.g-v1;Y1=b.y+b.g-v0}
+  else if(bk=="W"){X0=b.x+v0;X1=b.x+v1;Y0=b.y+b.g-u1;Y1=b.y+b.g-u0}else{X0=b.x+b.f-v1;X1=b.x+b.f-v0;Y0=b.y+u0;Y1=b.y+u1}
+  P.push({x0:X0,x1:X1,y0:Y0,y1:Y1,z0,z1,k,det})};
+ if(t=="sofa"){const arm=Math.min(18,W*.12),bd=Math.min(22,D*.3),sh=Math.min(45,H*.55);map(0,arm,0,D,0,H*.78,"main");map(W-arm,W,0,D,0,H*.78,"main");map(arm,W-arm,0,bd,0,H,"main");map(arm,W-arm,bd,D,0,sh,"light")}
+ else if(t=="bed"){const hb=6;map(0,W,0,hb,0,H+45,"dark");map(0,W,hb,D,0,H-12,"main");map(0,W,hb,D,H-12,H,"light");if(W>=120){map(W*.08,W*.46,hb+6,hb+46,H,H+12,"light");map(W*.54,W*.92,hb+6,hb+46,H,H+12,"light")}else map(W*.15,W*.85,hb+6,hb+46,H,H+12,"light")}
+ else if(t=="desk"){map(0,W,0,D,H-4,H,"main");map(0,4,0,D,0,H-4,"dark");map(W-4,W,0,D,0,H-4,"dark")}
+ else if(t=="coffee"||t=="dining"){map(0,W,0,D,H-4,H,"main");const l=5,i=4;[[i,i],[W-i-l,i],[i,D-i-l],[W-i-l,D-i-l]].forEach(([u,v])=>map(u,u+l,v,v+l,0,H-4,"dark"))}
+ else if(t=="chair"){const sh=Math.min(46,H*.5),l=4;[[2,2],[W-2-l,2],[2,D-2-l],[W-2-l,D-2-l]].forEach(([u,v])=>map(u,u+l,v,v+l,0,sh-5,"dark"));map(0,W,0,D,sh-5,sh,"main");map(0,W,0,4,sh,H,"main")}
+ else if(t=="tv"){map(0,W,0,D,0,H,"main");const sw=Math.min(W*.92,150),sh=sw*.57;map(W/2-4,W/2+4,D*.3,D*.3+10,H,H+4,"dark");map((W-sw)/2,(W+sw)/2,D*.35,D*.35+4,H+4,H+4+sh,"screen")}
+ else map(0,W,0,D,0,H,"main",t=="wardrobe"?"doors":t=="nightstand"?"drawer":t=="shelf"?"shelves":null);
+ let mi=0,mv=-1;P.forEach((p,i)=>{const v=(p.x1-p.x0)*(p.y1-p.y0)*(p.z1-p.z0);if(p.k!="screen"&&v>mv){mv=v;mi=i}});P.forEach((p,i)=>p.main=i==mi);return{P,bk}}
+function quadImg(g,im,q){const iw=im.naturalWidth,ih=im.naturalHeight;if(!iw)return;
+ const tri=(s0,s1,s2,d0,d1,d2)=>{g.save();g.beginPath();g.moveTo(d0[0],d0[1]);g.lineTo(d1[0],d1[1]);g.lineTo(d2[0],d2[1]);g.closePath();g.clip();
+  const sx1=s1[0]-s0[0],sy1=s1[1]-s0[1],sx2=s2[0]-s0[0],sy2=s2[1]-s0[1],det=sx1*sy2-sx2*sy1;if(!det){g.restore();return}
+  const ia=sy2/det,ib=-sx2/det,ic=-sy1/det,id=sx1/det,dx1=d1[0]-d0[0],dy1=d1[1]-d0[1],dx2=d2[0]-d0[0],dy2=d2[1]-d0[1],a=dx1*ia+dx2*ic,c=dx1*ib+dx2*id,b=dy1*ia+dy2*ic,d=dy1*ib+dy2*id;
+  g.setTransform(a,b,c,d,d0[0]-a*s0[0]-c*s0[1],d0[1]-b*s0[0]-d*s0[1]);g.drawImage(im,0,0);g.restore()};
+ tri([0,0],[iw,0],[iw,ih],q[0],q[1],q[2]);tri([0,0],[iw,ih],[0,ih],q[0],q[2],q[3])}
+function renderCam(){const cv=$("cam");if(!cv)return;const g=cv.getContext("2d"),W=cv.width,H=cv.height,{C,f,r}=camPose(),F=(W/2)/Math.tan(42*Math.PI/180),NEAR=4,L=S.w,Ln=S.l,RH=S.h;
+ const toC=([x,y,z])=>{const dx=x-C[0],dy=y-C[1];return[dx*r[0]+dy*r[1],z-EYE,dx*f[0]+dy*f[1]]};
+ const clipN=ps=>{const o=[];for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],ia=a[2]>=NEAR,ib=b[2]>=NEAR;if(ia)o.push(a);if(ia!=ib){const t=(NEAR-a[2])/(b[2]-a[2]);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),NEAR])}}return o};
+ const pj=p=>[W/2+p[0]/p[2]*F,H/2-p[1]/p[2]*F];
+ const poly=(pts,fill,stroke,lw)=>{const c=clipN(pts.map(toC));if(c.length<3)return null;const s=c.map(pj);g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke()}return c.length==pts.length?s:null};
+ const seg=(a,b,col,lw)=>{let A=toC(a),B=toC(b);if(A[2]<NEAR&&B[2]<NEAR)return;const cut=(P,Q)=>{const t=(NEAR-P[2])/(Q[2]-P[2]);return[P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1]),NEAR]};if(A[2]<NEAR)A=cut(A,B);if(B[2]<NEAR)B=cut(B,A);const p=pj(A),q=pj(B);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.strokeStyle=col;g.lineWidth=lw||1;g.stroke()};
+ const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ g.setTransform(1,0,0,1,0,0);g.fillStyle="#e9e6df";g.fillRect(0,0,W,H);
+ poly([[0,0,RH],[L,0,RH],[L,Ln,RH],[0,Ln,RH]],"#f3f1ec");
+ poly([[0,0,0],[L,0,0],[L,Ln,0],[0,Ln,0]],S.floor.col);
+ const segsB=(list,col,lw)=>{g.beginPath();for(const[a,b]of list){let A=toC(a),B=toC(b);if(A[2]<NEAR&&B[2]<NEAR)continue;const cut=(P,Q)=>{const t=(NEAR-P[2])/(Q[2]-P[2]);return[P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1]),NEAR]};if(A[2]<NEAR)A=cut(A,B);if(B[2]<NEAR)B=cut(B,A);const p=pj(A),q=pj(B);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.strokeStyle=col;g.lineWidth=lw||1;g.stroke()};
+ segsB(floorLines().map(([p,q])=>[[p[0],p[1],0],[q[0],q[1],0]]),lineCol(S.floor.col,.18));
+ const wallPat=(w,a,b)=>{const len=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/len,(b[1]-a[1])/len],P=(s,z)=>[a[0]+u[0]*s,a[1]+u[1]*s,z],c=S.accent.wall==w?S.accent.col:S.wall.col,lc=lineCol(c,.14),Ls=[];
+  if(S.wall.mat=="wood")for(let s=15;s<len;s+=15)Ls.push([P(s,0),P(s,RH)]);
+  if(S.wall.mat=="paper")for(let s=18;s<len;s+=18)Ls.push([P(s,0),P(s,RH)]);
+  if(S.wall.mat=="concrete"){for(let z=60;z<RH;z+=60)Ls.push([P(0,z),P(len,z)]);for(let s=120;s<len;s+=120)Ls.push([P(s,0),P(s,RH)])}
+  if(S.wall.mat=="brick"){for(let i=0,z=0;z<RH;i++,z+=7.5){if(z>0)Ls.push([P(0,z),P(len,z)]);for(let s=(i%2)*11.5;s<len;s+=23)if(s>0)Ls.push([P(s,z),P(s,Math.min(z+7.5,RH))])}segsB(Ls,"rgba(236,226,212,.55)",1);return}
+  segsB(Ls,lc,1)};
+ const WSH={N:1,E:.965,S:.93,W:.91},wallPts={N:[[0,0],[L,0]],S:[[L,Ln],[0,Ln]],W:[[0,Ln],[0,0]],E:[[L,0],[L,Ln]]};
+ for(const w of["N","E","S","W"]){const[a,b]=wallPts[w];poly([[a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],RH],[a[0],a[1],RH]],rgbS(hexRgb(S.accent.wall==w?S.accent.col:S.wall.col),WSH[w]));wallPat(w,a,b);seg([a[0],a[1],0],[b[0],b[1],0],"rgba(0,0,0,.25)",2);seg([a[0],a[1],RH],[b[0],b[1],RH],"rgba(0,0,0,.12)");seg([a[0],a[1],0],[a[0],a[1],RH],"rgba(0,0,0,.15)")}
+ const wp=(w,o,i)=>w=="N"?[o,i]:w=="S"?[o,Ln-i]:w=="W"?[i,o]:[L-i,o];
+ const onWall=(w,o0,o1,z0,z1,fill,stroke)=>{const a=wp(w,o0,.5),b=wp(w,o1,.5);poly([[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],fill,stroke,3)};
+ S.wins.forEach(q=>{const z0=90,z1=Math.min(215,RH-15);onWall(q.wall,q.off,q.off+q.w,z0,z1,"#c3dcf0","#ffffff");const m=wp(q.wall,q.off+q.w/2,.6);seg([m[0],m[1],z0],[m[0],m[1],z1],"#ffffff",3)});
+ S.doors.forEach(d=>onWall(d.wall,d.off,d.off+d.w,0,Math.min(210,RH-10),"#a27b55","#6d4f33"));
+ const Bx=S.items.map((a,i)=>({...box(a),a,i}));
+ Bx.forEach(b=>poly([[b.x-3,b.y-3,.2],[b.x+b.f+3,b.y-3,.2],[b.x+b.f+3,b.y+b.g+3,.2],[b.x-3,b.y+b.g+3,.2]],"rgba(60,40,20,.16)"));
+ const nw=S.wins.length?{N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]}[S.wins[0].wall]:[0,-1],NRM={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]};
+ const sf=sd=>.74+.2*Math.max(0,NRM[sd][0]*nw[0]+NRM[sd][1]*nw[1]);
+ const all=[];Bx.forEach(b=>{const{P,bk}=parts(b,Bx),base=itemCol(b.a);P.forEach(p=>all.push({p,b,bk,base}))});
+ const nd=p=>Math.hypot(Math.max(p.x0-C[0],0,C[0]-p.x1),Math.max(p.y0-C[1],0,C[1]-p.y1),Math.max(p.z0-EYE,0,EYE-p.z1)),cd=p=>Math.hypot((p.x0+p.x1)/2-C[0],(p.y0+p.y1)/2-C[1]);
+ all.sort((A,B)=>(nd(B.p)-nd(A.p))||(cd(B.p)-cd(A.p)));
+ const tex=$("camtex").checked;
+ for(const{p,b,bk,base}of all){const{x0,x1,y0,y1,z0,z1}=p,col=p.k=="screen"?[22,22,26]:p.k=="light"?base.map(v=>v+(255-v)*.35):p.k=="dark"?base.map(v=>v*.6):base,F2=[];
+  if(EYE>z1)F2.push(["T",[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],1.05]);
+  if(EYE<z0)F2.push(["B",[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],.7]);
+  if(C[1]>y1)F2.push(["S",[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],sf("S")]);
+  if(C[1]<y0)F2.push(["N",[[x1,y0,z1],[x0,y0,z1],[x0,y0,z0],[x1,y0,z0]],sf("N")]);
+  if(C[0]<x0)F2.push(["W",[[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]],sf("W")]);
+  if(C[0]>x1)F2.push(["E",[[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],[x1,y1,z0]],sf("E")]);
+  for(const[sd,pts,k]of F2){const s=poly(pts,rgbS(col,k),"rgba(0,0,0,.35)");const front=sd==OPP[bk]&&p.main;
+   if(front&&tex&&s&&b.a.im&&b.a.im.complete){quadImg(g,b.a.im,s);poly(pts,null,"rgba(0,0,0,.35)")}
+   if(front&&p.det){const[TL,TR,BR,BL]=pts,ln="rgba(0,0,0,.35)";if(p.det=="doors")seg(lerp(TL,TR,.5),lerp(BL,BR,.5),ln,1.5);if(p.det=="drawer")seg(lerp(TL,BL,.35),lerp(TR,BR,.35),ln,1.5);if(p.det=="shelves")for(let z=35;z<z1-z0;z+=35)seg(lerp(BL,TL,z/(z1-z0)),lerp(BR,TR,z/(z1-z0)),ln,1.5)}}}
+ if($("camlab").checked){g.font="600 18px system-ui";g.textAlign="center";Bx.forEach(b=>{const c=toC([b.x+b.f/2,b.y+b.g/2,b.h+15]);if(c[2]<NEAR)return;const[px,py]=pj(c),tw=g.measureText(b.name).width;g.fillStyle="rgba(255,255,255,.85)";g.fillRect(px-tw/2-5,py-17,tw+10,23);g.fillStyle="#111";g.fillText(b.name,px,py)});g.textAlign="left"}}
+$("camsel").onchange=renderCam;$("camlab").onchange=renderCam;$("camtex").onchange=renderCam;
+$("camsave").onclick=()=>{$("camimg").src=$("cam").toDataURL("image/png");$("camwrap").hidden=false};
+
+/* ---------- prompts for the image model ---------- */
+const NV={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]};
+function wallRel(w){const{f,r}=camPose(),n=NV[w],df=n[0]*f[0]+n[1]*f[1],dr=n[0]*r[0]+n[1]*r[1];
+ if(df<-.3&&Math.abs(dr)<.6)return"the wall behind the camera";if(df>.3&&Math.abs(dr)>.3)return dr>0?"the far-right wall":"the far-left wall";if(df>.3)return"the far wall";return dr>0?"the right-hand wall":"the left-hand wall"}
+function camWords(b){const{C,f,r}=camPose(),[cx,cy]=ctr(b),dx=cx-C[0],dy=cy-C[1],xc=dx*r[0]+dy*r[1],zc=dx*f[0]+dy*f[1],ang=Math.atan2(xc,zc)*180/Math.PI;
+ const far=Math.max(...[[0,0],[S.w,0],[0,S.l],[S.w,S.l]].map(([x,y])=>(x-C[0])*f[0]+(y-C[1])*f[1]));
+ return(ang<-15?"on the left":ang>15?"on the right":"in the middle")+", "+(zc<far/3?"near the camera":zc<2*far/3?"in the middle distance":"at the back")}
+function itemLine(b,Bx,img,hybrid){const t=b.t,{f,r}=camPose(),bk=backFor(b,Bx),[w,d]=nearWall(b.x,b.y,b.f,b.g),R=[];
+ if(hybrid)R.push("the "+colName(itemCol(b.a))+" "+(t=="chair"||t=="coffee"||t=="dining"||t=="nightstand"||t=="tv"?"shape":"block"));
+ if(t=="bed"){const B=bedRel(b);if(B.hd<=10)R.push("its head against "+wallRel(B.hb))}
+ else if(t=="chair"){const c=chairFront(b,Bx),m=c&&Bx.filter(o=>o.t=="desk"||o.t=="dining").sort((p,q)=>gapRR(rc(b),rc(p))-gapRR(rc(b),rc(q)))[0];if(m)R.push("pulled up to the "+m.name)}
+ else if(t=="coffee"){const so=nearestOf(b,Bx.filter(o=>o.t=="sofa"));if(so&&coffeeRel(b,so).ok)R.push("in front of the "+so.name)}
+ else if(t=="nightstand"){const bd=Bx.find(o=>o.t=="bed"&&standRel(b,o).ok);if(bd)R.push("beside the head of the "+bd.name)}
+ else if(d<=10)R.push("against "+wallRel(w));
+ else if(d<=80)R.push("about "+Math.round(d/10)*10+" cm out from "+wallRel(w));
+ else R.push("standing free in the room");
+ R.push(camWords(b));
+ const fv=NV[OPP[bk]],ff=fv[0]*f[0]+fv[1]*f[1],fr=fv[0]*r[0]+fv[1]*r[1];
+ if(t!="coffee"&&t!="dining"){const lr=fr>0?"right":"left";R.push(ff<-.85?"facing the camera":ff>.85?"facing away from the camera":Math.abs(fr)>.85?"facing "+lr:ff<0?"facing the camera, turned to the "+lr:"facing to the "+lr+" and away from the camera")}
+ if(t=="tv"){const so=nearestOf(b,Bx.filter(o=>o.t=="sofa"));if(so&&tvRel(so,b).facing)R.push("its screen facing the "+so.name)}
+ return"- "+b.name+" ("+TLAB[t]+", "+b.a.w+" × "+b.a.d+" × "+b.a.h+" cm): "+R.join(", ")+"."+(img?" Make it look like image "+img+".":" No photo: make it a simple "+TLAB[t]+" that suits the style.")}
+function roomLines(){const L=[];S.wins.forEach(q=>L.push("a window "+q.w+" cm wide on "+wallRel(q.wall)));
+ S.doors.forEach((d,i)=>L.push(i==0&&$("camsel").value=="door"?"the camera stands just inside the door":"a door on "+wallRel(d.wall)));return L}
+function imgNums(first){let n=first;const m=new Map();S.items.forEach(a=>{if(a.im)m.set(a,n++)});return m}
+function camDesc(){const v=$("camsel").value;return v=="door"&&S.doors.length?"standing just inside the door, looking into the room":"standing in the "+v+" corner, looking diagonally across the room"}
+function hybridPrompt(){const Bx=S.items.map(a=>({...box(a),a})),nums=imgNums(2),order=["image 1 = the camera view (the picture with coloured blocks)"].concat(S.items.filter(a=>a.im).map(a=>"image "+nums.get(a)+" = photo of the "+a.name));
+ return"Image 1 is a simple 3D layout render of a room, seen at eye level (150 cm) by a person "+camDesc()+". Turn it into a photorealistic interior photograph of the same room, from exactly the same camera position, height and angle.\n\n"+
+ "Keep exactly as in image 1: the room shape, walls, ceiling height, window and door, the floor and wall finishes, and every piece of furniture in the same place, at the same size and facing the same way. Do not add, remove, move or resize any furniture. You may add small decor only (rug, curtains, plants, a lamp, cushions, bedding). No text, labels or watermarks.\n\n"+
+ "The coloured blocks in image 1 are the furniture. Make each one a real piece of furniture:\n"+Bx.map(b=>itemLine(b,Bx,nums.get(b.a),true)).join("\n")+"\n\n"+
+ "Room: "+S.w+" × "+S.l+" cm, ceiling "+S.h+" cm; "+roomLines().join("; ")+".\nStyle: "+S.style+". "+finishText()+" Choose the lighting and decor to match. Natural daylight from the window, realistic materials and soft shadows, wide-angle interior photo (about 24 mm).\n\nAttach the pictures in this order: "+order.join(", ")+"."}
+function onlyPrompt(){const Bx=S.items.map(a=>({...box(a),a})),nums=imgNums(1),order=S.items.filter(a=>a.im).map(a=>"image "+nums.get(a)+" = photo of the "+a.name);
+ return"Create a photorealistic interior photograph of one room, taken at eye level (150 cm) with a wide-angle lens (about 24 mm) by a person "+camDesc()+".\n\nRoom: "+S.w+" × "+S.l+" cm, ceiling "+S.h+" cm; "+roomLines().join("; ")+".\n\n"+
+ "Furniture: show every item below and nothing else (small decor such as a rug, curtains, plants or a lamp is fine). Positions are as seen from the camera.\n"+Bx.map(b=>itemLine(b,Bx,nums.get(b.a),false)).join("\n")+"\n\n"+
+ "Style: "+S.style+". "+finishText()+" Choose the lighting and decor to match. Natural daylight from the window, realistic materials and soft shadows. No text, labels or watermarks."+(order.length?"\n\nAttach the furniture photos in this order: "+order.join(", ")+".":"")}
+$("ph").onclick=()=>{if(!S.items.length){$("imsg").textContent=tx("m.addfirst");return}$("ibox").value=hybridPrompt();$("imsg").textContent=tx("m.hyb");};
+$("po").onclick=()=>{if(!S.items.length){$("imsg").textContent=tx("m.addfirst");return}$("ibox").value=onlyPrompt();$("imsg").textContent=tx("m.only");};
+$("icp").onclick=()=>{$("ibox").select();try{navigator.clipboard.writeText($("ibox").value).then(()=>{$("imsg").textContent=tx("m.copied")}).catch(()=>{$("imsg").textContent=tx("m.ctrlc")})}catch(e){$("imsg").textContent=tx("m.ctrlc")}};
+
+/* ---------- score sheet ---------- */
+let RES=[];try{RES=JSON.parse(localStorage.getItem("rlh-results-v1")||"[]")}catch(e){RES=[]}
+const saveRes=()=>{try{localStorage.setItem("rlh-results-v1",JSON.stringify(RES))}catch(e){}};
+const MKEYS=["hybrid","only","hybridfix","onlyfix"],MOLD={"Hybrid (with camera picture)":"hybrid","Image only":"only","Hybrid + fix-up":"hybridfix","Image only + fix-up":"onlyfix"};
+const mName=m=>{const k=MKEYS.includes(m)?m:MOLD[m];return k?tx("m."+k):m},yn=v=>v==null?"-":tx(v?"yes":"no");
+function scoreRows(){const sbx=$("sitems");if(!sbx)return;sbx.textContent="";if(!S.items.length){sbx.append(el("p",{className:"m"},tx("sc.noitems")));return}
+ const tb=el("table",{className:"sc"}),hd=tb.insertRow();["sc.item","sc.in","sc.looks","sc.place"].forEach(k=>hd.append(el("th",{},tx(k))));
+ S.items.forEach(a=>{a._s=a._s||{p:false,l:false,o:false};const r=tb.insertRow();r.insertCell().textContent=a.name;
+  [["p","sc.in"],["l","sc.looks"],["o","sc.place"]].forEach(([k,lk])=>{const c=el("input",{type:"checkbox","aria-label":a.name+": "+tx(lk),on:{change:()=>{a._s[k]=c.checked}}});c.checked=a._s[k];r.insertCell().append(c)})});sbx.append(tb)}
+const RH=()=>["#","r.room","r.method","r.model","r.in","r.looks","r.place","r.extra","r.chg","r.fin","r.score"].map(k=>k=="#"?"#":tx(k));
+const RROW=(x,i)=>[i+1,x.room,mName(x.method),x.model,x.p+"/"+x.n,x.l+"/"+x.n,x.o+"/"+x.n,x.extra,yn(x.rc),yn(x.fin),x.score+"%"];
+function renderRes(){const sbx=$("stable");sbx.textContent="";if(!RES.length){sbx.append(el("p",{className:"m"},tx("sc.none")));return}
+ const tb=el("table",{className:"sc"}),hd=tb.insertRow();RH().forEach(h=>hd.append(el("th",{},h)));RES.forEach((x,i)=>{const r=tb.insertRow();RROW(x,i).forEach(v=>r.insertCell().textContent=v)});sbx.append(tb)}
+$("sadd").onclick=()=>{if(!S.items.length)return;const n=S.items.length,c=k=>S.items.filter(a=>a._s&&a._s[k]).length,p=c("p"),l=c("l"),o=c("o"),extra=Math.max(0,+$("sextra").value||0),rc=$("sroomchg").checked,fin=$("sfin").checked;
+ RES.push({room:$("sroom").value||"-",method:$("smeth").value,model:$("smodel").value||"-",n,p,l,o,extra,rc,fin,score:Math.max(0,Math.round(100*(p+l+o)/(3*n))-5*extra-(rc?10:0))});saveRes();renderRes();
+ S.items.forEach(a=>a._s={p:false,l:false,o:false});$("sextra").value=0;$("sroomchg").checked=false;$("sfin").checked=false;scoreRows();$("smsg").textContent=tx("sc.added")};
+$("sfix").onclick=()=>{const Bx=S.items.map(a=>({...box(a),a})),hyb=$("smeth").value.startsWith("hybrid"),nums=imgNums(hyb?2:1),L=[];
+ Bx.forEach(b=>{const s=b.a._s||{},n=nums.get(b.a),line=itemLine(b,Bx,n,false).replace(/^- /,"");
+  const body=line.split("): ").slice(1).join("): ").split(". ")[0];
+  if(!s.p)L.push("Add the "+line);else{if(!s.o)L.push("Move the "+b.name+" so that it is "+body+".");if(!s.l)L.push(n?"Make the "+b.name+" look like image "+n+": same shape, colour and material.":"Make the "+b.name+" look like a normal "+TLAB[b.t]+".")}});
+ if(+$("sextra").value>0)L.push("Remove any furniture that is not in this list: "+S.items.map(a=>a.name).join(", ")+".");
+ if($("sroomchg").checked)L.push("Put the walls, window and door back as they are"+(hyb?" in image 1.":": "+roomLines().join("; ")+"."));
+ if(!$("sfin").checked)L.push("Make the floor and walls match this. "+finishText());
+ if(!L.length){$("smsg").textContent=tx("sc.allok");return}
+ $("ibox").value="Edit the last picture. Keep everything that is already right exactly as it is: the same camera, room and furniture positions. Change only this:\n- "+L.join("\n- ")+"\nNo text, labels or watermarks."+(nums.size?" Use the same reference photos as before (attach them again if needed).":"");
+ setStep("photo");$("imsg").textContent=tx("sc.fixready")};
+$("scopy").onclick=()=>{const t=[RH().join("\t")].concat(RES.map((x,i)=>RROW(x,i).join("\t"))).join("\n"),fb=()=>{$("sout").hidden=false;$("sout").value=t;$("sout").select();$("smsg").textContent=tx("sc.copybox")};
+ try{navigator.clipboard.writeText(t).then(()=>{$("smsg").textContent=tx("sc.copied")}).catch(fb)}catch(e){fb()}};
+let clearArm=false;$("sclear").onclick=()=>{if(!clearArm){clearArm=true;$("sclear").textContent=tx("again");setTimeout(()=>{clearArm=false;$("sclear").textContent=tx("sclear")},3000);return}RES=[];saveRes();renderRes();clearArm=false;$("sclear").textContent=tx("sclear")};
+
+Object.assign(D,{
+"ai.btn":["AI models","AI 模型","AI загвар"],install:["Install app","安裝應用程式","Апп суулгах"],
+"ai.intro":["The app calls the models straight from your browser with your own API keys. Keys stay in this browser only: they are never in the code or on GitHub. Calls are billed to your key.","本應用程式用你自己的 API 金鑰，直接從瀏覽器呼叫模型。金鑰只存在這個瀏覽器，不會出現在程式碼或 GitHub 上。呼叫費用由你的金鑰支付。","Энэ апп таны өөрийн API түлхүүрээр загваруудыг хөтчөөс шууд дуудна. Түлхүүр зөвхөн энэ хөтөчид хадгалагдана: код болон GitHub дээр хэзээ ч байхгүй. Төлбөр таны түлхүүрээс гарна."],
+"key.anthropic":["Anthropic key (Claude)","Anthropic 金鑰（Claude）","Anthropic түлхүүр (Claude)"],"key.google":["Google AI key (Gemini)","Google AI 金鑰（Gemini）","Google AI түлхүүр (Gemini)"],"key.openai":["OpenAI key","OpenAI 金鑰","OpenAI түлхүүр"],
+remember:["Remember keys on this device","在此裝置記住金鑰","Түлхүүрийг энэ төхөөрөмжид хадгалах"],
+"role.member":["Layout member","配置隊員","Байрлалын гишүүн"],"role.leader":["Leader (reviews the layout)","領隊（審查配置）","Удирдагч (байрлалыг шалгана)"],"role.image":["Image model","圖像模型","Зургийн загвар"],
+provider:["Provider","服務商","Үйлчилгээ"],noleader:["No leader","不使用領隊","Удирдагчгүй"],rounds:["Leader rounds","領隊回合數","Удирдагчийн шат"],leaderSees:["Leader sees the rule checker’s report","領隊可看到規則檢查報告","Удирдагч дүрэм шалгагчийн тайланг харна"],
+loadModels:["Load my models","載入我的模型","Миний загваруудыг ачаалах"],loaded:["Model lists updated: {p}.","模型清單已更新：{p}。","Загварын жагсаалт шинэчлэгдлээ: {p}."],nokeys:["Enter at least one key first.","請先輸入至少一個金鑰。","Эхлээд дор хаяж нэг түлхүүр оруулна уу."],
+nokey:["Add a {p} key under AI models first.","請先在「AI 模型」中輸入 {p} 金鑰。","Эхлээд “AI загвар” хэсэгт {p} түлхүүр оруулна уу."],
+modelhint:["Pick a suggestion or type any model ID. “Load my models” lists the models your key can use.","可從建議中選擇或輸入任何模型 ID。「載入我的模型」會列出你的金鑰可用的模型。","Санал болгосноос сонгох эсвэл дурын загварын ID бичнэ үү. “Миний загваруудыг ачаалах” таны түлхүүрээр ашиглах загваруудыг жагсаана."],
+"aiA.h":["Arrange with AI","用 AI 配置","AI-аар байрлуулах"],
+"aiA.p":["The member model proposes a layout, the rule checker scores it, and the leader model (if chosen) reviews it and sends it back for fixes. Every round is logged for your comparison.","隊員模型提出配置，規則檢查器評分，領隊模型（若有選）審查後退回修正。每一回合都會記錄供你比較。","Гишүүн загвар байрлал санал болгож, дүрэм шалгагч үнэлж, удирдагч загвар (сонгосон бол) шалгаад засуулахаар буцаана. Шат бүрийг харьцуулалтад зориулж бүртгэнэ."],
+runAI:["Run AI arrange","執行 AI 配置","AI байрлуулалт ажиллуулах"],working:["Working…","處理中…","Ажиллаж байна…"],
+"step.member":["Asking the member ({m})…","詢問隊員（{m}）…","Гишүүнээс асууж байна ({m})…"],"step.leader":["Asking the leader ({m})…","詢問領隊（{m}）…","Удирдагчаас асууж байна ({m})…"],
+aiDone:["Done after {r} round(s): {e} errors and {w} warnings in the final layout.","完成，共 {r} 回合：最終配置有 {e} 個錯誤、{w} 個警告。","{r} шатаар дууслаа: эцсийн байрлалд {e} алдаа, {w} анхааруулга."],
+aiErr:["The AI call failed: {e}","AI 呼叫失敗：{e}","AI дуудлага амжилтгүй: {e}"],aiNoJson:["The model did not return usable JSON.","模型沒有回傳可用的 JSON。","Загвар ашиглах боломжтой JSON буцаасангүй."],approved:["The leader approved the layout.","領隊核准了這個配置。","Удирдагч байрлалыг зөвшөөрлөө."],
+"log.h":["AI runs","AI 執行紀錄","AI ажиллагаа"],"log.run":["Run","次","Дугаар"],"log.round":["Round","回合","Шат"],"log.who":["Who","角色","Хэн"],"log.model":["Model","模型","Загвар"],"log.err":["Errors","錯誤","Алдаа"],"log.wn":["Warnings","警告","Анхааруулга"],"log.sec":["Seconds","秒","Секунд"],"log.note":["Note","備註","Тэмдэглэл"],
+"who.member":["member","隊員","гишүүн"],"who.leader":["leader","領隊","удирдагч"],"log.none":["No AI runs yet.","尚無 AI 執行紀錄。","AI ажиллагаа алга."],copyLog:["Copy runs","複製紀錄","Бүртгэл хуулах"],clearLog:["Clear runs","清除紀錄","Бүртгэл арилгах"],
+"gen.h":["Generate with AI","用 AI 生成","AI-аар үүсгэх"],"gen.p":["Sends the prompt and pictures to the image model chosen under AI models. You can still copy the prompt and use any image tool by hand.","把提示詞和圖片送到「AI 模型」中選的圖像模型。你也可以照舊複製提示詞，手動使用任何圖像工具。","Промпт ба зургуудыг “AI загвар” хэсэгт сонгосон зургийн загвар руу илгээнэ. Мөн промптыг хуулж, дурын зургийн хэрэгслийг гараар ашиглаж болно."],
+genH:["Generate (hybrid)","生成（混合）","Үүсгэх (хосолмол)"],genO:["Generate (no reference)","生成（無參考圖）","Үүсгэх (лавлахгүй)"],genFix:["Run fix-up on this picture","對這張圖執行修正","Энэ зурагт засвар хийх"],
+genWait:["Generating with {m}… this can take a minute.","正在用 {m} 生成…可能需要一分鐘。","{m}-ээр үүсгэж байна… нэг минут хүртэл үргэлжилж магадгүй."],genNone:["The model returned no image.","模型沒有回傳圖片。","Загвар зураг буцаасангүй."],genDone:["Picture ready.","圖片已完成。","Зураг бэлэн."],
+download:["Download","下載","Татах"],scoreThis:["Score this picture","為這張圖評分","Энэ зургийг үнэлэх"],scoring:["Scoring picture {n}","正在評分第 {n} 張","{n}-р зургийг үнэлж байна"],gal:["Generated pictures","生成的圖片","Үүсгэсэн зургууд"],galNone:["No generated pictures yet.","尚無生成的圖片。","Үүсгэсэн зураг алга."],
+dlCam:["Download camera picture","下載相機圖片","Камерын зургийг татах"],dlCsv:["Download CSV","下載 CSV","CSV татах"],fixFirst:["Score this picture first and press “Make fix-up prompt”, then run the fix-up.","請先為這張圖評分並按「產生修正提示詞」，再執行修正。","Эхлээд энэ зургийг үнэлээд “Засварын промпт үүсгэх”-ийг дарж, дараа нь засвар хийнэ үү."],fixNeedsPic:["Generate a picture first, then score it.","請先生成圖片再評分。","Эхлээд зураг үүсгээд дараа нь үнэлнэ үү."]
+});
+/* ---------- AI models (app only) ---------- */
+const PROV={anthropic:"Claude",google:"Gemini",openai:"OpenAI"};
+const PRESET={text:{anthropic:["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5","claude-fable-5-2"],google:["gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.1-pro-preview"],openai:["gpt-6.2-sol","gpt-6.2-astra","gpt-6.1-terra"]},
+ image:{google:["gemini-nano-banana-2.1","gemini-3-pro-image","gemini-3.1-flash-image"],openai:["gpt-image-2.6-sunburst","gpt-image-2.6-flare","gpt-image-2"]}};
+const AI=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("rlh-ai")||"{}")}catch(e){}
+ return Object.assign({keys:{anthropic:"",google:"",openai:""},remember:false,member:{p:"anthropic",m:PRESET.text.anthropic[0]},leader:{p:"none",m:""},image:{p:"google",m:PRESET.image.google[0]},rounds:1,sees:true,loaded:{text:{},image:{}}},s)})();
+(()=>{try{const k=JSON.parse(localStorage.getItem("rlh-keys")||sessionStorage.getItem("rlh-keys")||"null");if(k){AI.keys=k;AI.remember=!!localStorage.getItem("rlh-keys")}}catch(e){}})();
+function saveAI(){const{keys,...rest}=AI;try{localStorage.setItem("rlh-ai",JSON.stringify(rest));if(AI.remember){localStorage.setItem("rlh-keys",JSON.stringify(keys));sessionStorage.removeItem("rlh-keys")}else{localStorage.removeItem("rlh-keys");sessionStorage.setItem("rlh-keys",JSON.stringify(keys))}}catch(e){}}
+const roleKind=r=>r=="image"?"image":"text";
+function fillLists(){["member","leader","image"].forEach(r=>{const p=AI[r].p,dl=$("dl-"+r);dl.textContent="";if(p=="none")return;const k=roleKind(r),ids=[...new Set([...(AI.loaded[k][p]||[]),...(PRESET[k][p]||[])])];ids.forEach(id=>dl.append(el("option",{value:id})))})}
+function aiForm(){["anthropic","google","openai"].forEach(p=>{const i=$("k-"+p);i.value=AI.keys[p]||"";i.oninput=()=>{AI.keys[p]=i.value.trim();saveAI()}});
+ $("k-remember").checked=AI.remember;$("k-remember").onchange=()=>{AI.remember=$("k-remember").checked;saveAI()};
+ ["member","leader","image"].forEach(r=>{const ps=$("r-"+r+"-p"),ms=$("r-"+r+"-m");ps.value=AI[r].p;ms.value=AI[r].m;ms.disabled=AI[r].p=="none";
+  ps.onchange=()=>{AI[r].p=ps.value;const k=roleKind(r);AI[r].m=ps.value=="none"?"":((AI.loaded[k][ps.value]||[])[0]||(PRESET[k][ps.value]||[""])[0]);ms.value=AI[r].m;ms.disabled=ps.value=="none";fillLists();saveAI()};
+  ms.oninput=()=>{AI[r].m=ms.value.trim().replace(/^models\//,"");saveAI()}});
+ $("r-rounds").value=AI.rounds;$("r-rounds").oninput=()=>{AI.rounds=Math.max(1,Math.min(3,+$("r-rounds").value||1));saveAI()};
+ $("r-sees").checked=AI.sees;$("r-sees").onchange=()=>{AI.sees=$("r-sees").checked;saveAI()};fillLists()}
+async function jfetch(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new Error("network error (offline, blocked, or the provider does not allow browser calls)")}let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=j&&(j.error||j);throw new Error(r.status+" "+((e&&(e.message||e.type||e.status))||r.statusText))}return j}
+const needKey=p=>{if(!AI.keys[p])throw new Error(tx("nokey",{p:PROV[p]}));return AI.keys[p]};
+const AH=k=>({"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
+const GURL=(m,k)=>"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m.replace(/^models\//,""))+":generateContent";
+async function callText(p,m,prompt){const k=needKey(p);
+ if(p=="anthropic"){const j=await jfetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:AH(k),body:JSON.stringify({model:m,max_tokens:4000,messages:[{role:"user",content:prompt}]})});return(j.content||[]).filter(c=>c.type=="text").map(c=>c.text).join("")}
+ if(p=="google"){const j=await jfetch(GURL(m),{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}]})});return(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||"").join("")}
+ if(p=="openai"){const j=await jfetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+k},body:JSON.stringify({model:m,messages:[{role:"user",content:prompt}]})});return((j.choices||[])[0]||{message:{}}).message.content||""}
+ throw new Error("unknown provider")}
+const mimeOf=d=>d.slice(5,d.indexOf(";")),b64Of=d=>d.slice(d.indexOf(",")+1);
+function dataBlob(d){const b=atob(b64Of(d)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:mimeOf(d)})}
+function shrink(d,max){return new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.9))};im.onerror=()=>res(d);im.src=d})}
+async function callImage(p,m,prompt,imgs){const k=needKey(p);
+ if(p=="google"){const parts=[{text:prompt}].concat(imgs.map(d=>({inline_data:{mime_type:mimeOf(d),data:b64Of(d)}})));
+  const j=await jfetch(GURL(m),{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"]}})});
+  const out=[];(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.forEach(x=>{const d=x.inlineData||x.inline_data;if(d&&d.data)out.push("data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data)});return out}
+ if(p=="openai"){let j;if(imgs.length){const fd=new FormData();fd.append("model",m);fd.append("prompt",prompt);fd.append("size","1536x1024");imgs.slice(0,16).forEach((d,i)=>fd.append("image[]",dataBlob(d),"image"+(i+1)+(mimeOf(d)=="image/png"?".png":".jpg")));
+   j=await jfetch("https://api.openai.com/v1/images/edits",{method:"POST",headers:{authorization:"Bearer "+k},body:fd})}
+  else j=await jfetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+k},body:JSON.stringify({model:m,prompt,size:"1536x1024"})});
+  return(j.data||[]).filter(x=>x.b64_json).map(x=>"data:image/png;base64,"+x.b64_json)}
+ throw new Error("this provider does not make images")}
+async function loadModels(){const got=[],errs=[];if(!AI.keys.anthropic&&!AI.keys.google&&!AI.keys.openai){$("aimsg").textContent=tx("nokeys");return}$("aimsg").textContent=tx("working");
+ if(AI.keys.anthropic)try{const j=await jfetch("https://api.anthropic.com/v1/models?limit=100",{headers:AH(AI.keys.anthropic)});AI.loaded.text.anthropic=(j.data||[]).map(x=>x.id);got.push("Claude "+AI.loaded.text.anthropic.length)}catch(e){errs.push("Claude: "+e.message)}
+ if(AI.keys.google)try{const j=await jfetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",{headers:{"x-goog-api-key":AI.keys.google}});const ms=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes("generateContent")).map(x=>x.name.replace(/^models\//,""));
+  AI.loaded.image.google=ms.filter(n=>/image|banana/i.test(n));AI.loaded.text.google=ms.filter(n=>!/image|banana|embed|tts|audio|live|robotics/i.test(n));got.push("Gemini "+ms.length)}catch(e){errs.push("Gemini: "+e.message)}
+ if(AI.keys.openai)try{const j=await jfetch("https://api.openai.com/v1/models",{headers:{authorization:"Bearer "+AI.keys.openai}});const ids=(j.data||[]).map(x=>x.id).sort().reverse();
+  AI.loaded.image.openai=ids.filter(n=>/image/i.test(n));AI.loaded.text.openai=ids.filter(n=>/^(gpt|o\d|chatgpt)/i.test(n)&&!/image|audio|realtime|tts|transcribe|embed|search|moderation/i.test(n));got.push("OpenAI "+ids.length)}catch(e){errs.push("OpenAI: "+e.message)}
+ saveAI();fillLists();$("aimsg").textContent=(got.length?tx("loaded",{p:got.join(", ")}):"")+(errs.length?" "+errs.join(" | "):"")}
+
+/* AI arrange: member, rule checker, leader, member again */
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem("rlh-ailog")||"[]")}catch(e){}
+const saveLog=()=>{try{localStorage.setItem("rlh-ailog",JSON.stringify(LOG))}catch(e){}};
+const checkEN=()=>{const o=LANG;LANG="en";const r=check();LANG=o;return r};
+function applyJSON(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||b<=a)return 0;let j;try{j=JSON.parse(text.slice(a,b+1))}catch(e){return 0}let n=0;
+ (j.items||[]).forEach(x=>{const it=S.items.find(i=>i.name==x.name);if(it&&isFinite(+x.x)&&isFinite(+x.y)){it.x=Math.round(+x.x);it.y=Math.round(+x.y);it.r=x.r?1:0;n++}});return n}
+function leaderPrompt(){const pr=checkEN();return"You are the leader of a two-AI interior layout team. The member has placed the furniture in the room below. Check the layout against these rules:\n- "+RULES().join("\n- ")+"\n"+
+ (AI.sees?"\nAn exact geometry checker reported these problems (it is always right about geometry):\n"+(pr.length?pr.map(x=>"- "+(x.t=="err"?"Error: ":"Warning: ")+x.m).join("\n"):"- none")+"\n":"")+
+ "\nWrite a short send-back note for the member: at most 5 numbered fixes, each naming the item and what to change (where to move it in cm, or to rotate it). If the layout already follows every rule and you have no fix, reply with the single word APPROVED. Do not write JSON.\n\nHow to read the data: sizes in cm; x runs left to right, y top to bottom; x, y is an item’s top-left corner; footprint = w × d, or d × w when r is 1; walls N = top, S = bottom, W = left, E = right.\n\n"+JSON.stringify(data())}
+const fixPrompt=(base,note)=>base+"\n\nYour previous layout:\n"+JSON.stringify(data())+"\n\nThe leader’s send-back note:\n"+note+"\n\nFix the layout as the note says, keep following every rule, and reply with the complete JSON only.";
+function renderLog(){const box=$("ailog");box.textContent="";if(!LOG.length){box.append(el("p",{className:"m"},tx("log.none")));return}
+ const tb=el("table",{className:"sc"}),hd=tb.insertRow();["log.run","log.round","log.who","log.model","log.err","log.wn","log.sec","log.note"].forEach(k=>hd.append(el("th",{},tx(k))));
+ LOG.forEach(x=>{const r=tb.insertRow();[x.run,x.round,tx("who."+x.who),x.model,x.err,x.wn,x.sec,x.note||""].forEach(v=>r.insertCell().textContent=v)});box.append(tb)}
+async function runAIArrange(){if(!S.items.length){setStep("furn");return}const b=$("runai"),msg=$("aistat");b.disabled=true;b.textContent=tx("working");
+ const run=(LOG.length?Math.max(...LOG.map(x=>x.run)):0)+1,mem=AI.member,lead=AI.leader,base=layoutRequest();
+ const rec=(round,who,r,sec,note)=>{const pr=check(),e=pr.filter(x=>x.t=="err").length;LOG.push({run,round,who,model:PROV[r.p]+" "+r.m,err:who=="member"?e:"-",wn:who=="member"?pr.length-e:"-",sec,note:(note||"").replace(/\s+/g," ").slice(0,160)});saveLog();renderLog()};
+ try{let t=Date.now();msg.textContent=tx("step.member",{m:mem.m});let rep=await callText(mem.p,mem.m,base);if(!applyJSON(rep))throw new Error(tx("aiNoJson"));rows();draw();rec(1,"member",mem,((Date.now()-t)/1000).toFixed(1));
+  let round=1;if(lead.p!="none"&&lead.m)for(let i=0;i<AI.rounds;i++){t=Date.now();msg.textContent=tx("step.leader",{m:lead.m});const note=await callText(lead.p,lead.m,leaderPrompt());rec(round,"leader",lead,((Date.now()-t)/1000).toFixed(1),note);
+   if(/^\W*APPROVED\W*$/i.test(note.trim())){msg.textContent=tx("approved");break}
+   round++;t=Date.now();msg.textContent=tx("step.member",{m:mem.m});rep=await callText(mem.p,mem.m,fixPrompt(base,note));if(!applyJSON(rep))throw new Error(tx("aiNoJson"));rows();draw();rec(round,"member",mem,((Date.now()-t)/1000).toFixed(1))}
+  const pr=check(),e=pr.filter(x=>x.t=="err").length;msg.textContent=tx("aiDone",{r:round,e,w:pr.length-e});$("why").textContent="";WHYN=null}
+ catch(err){msg.textContent=tx("aiErr",{e:err.message})}
+ b.disabled=false;b.textContent=tx("runAI")}
+
+/* pictures */
+const GAL=[];let SCORING=null;
+async function refImgs(hybrid){const L=[];if(hybrid){renderCam();L.push(await shrink($("cam").toDataURL("image/png"),1280))}for(const a of S.items)if(a.im)L.push(await shrink(a.im.src,1024));return L}
+async function genPic(kind,prompt,imgs){const r=AI.image,msg=$("genmsg");if(!S.items.length){msg.textContent=tx("m.addfirst");return}
+ const bs=["genh","geno","genfix"].map($).filter(Boolean);bs.forEach(b=>b.disabled=true);msg.textContent=tx("genWait",{m:r.m});const t=Date.now();
+ try{const out=await callImage(r.p,r.m,prompt,imgs);if(!out.length)throw new Error(tx("genNone"));out.forEach(src=>GAL.unshift({id:GAL.length+1,src,kind,model:PROV[r.p]+" "+r.m,sec:((Date.now()-t)/1000).toFixed(0)}));renderGal();msg.textContent=tx("genDone")}
+ catch(e){msg.textContent=tx("aiErr",{e:e.message})}bs.forEach(b=>b.disabled=false)}
+function renderGal(){const box=$("gal");box.textContent="";if(!GAL.length){box.append(el("p",{className:"m"},tx("galNone")));return}
+ GAL.forEach(g=>{const a=el("a",{className:"btn quiet",href:g.src,download:"room-picture-"+g.id+".png"},tx("download"));
+  box.append(el("figure",{className:"gi"},el("img",{src:g.src,alt:tx("gal")+" "+g.id}),el("figcaption",{className:"m"},"#"+g.id+", "+tx("m."+g.kind)+", "+g.model+", "+g.sec+" s"),
+   el("div",{className:"acts"},a,el("button",{type:"button",className:"btn",on:{click:()=>scorePic(g)}},tx("scoreThis")),el("button",{type:"button",className:"btn quiet",on:{click:()=>fixPic(g)}},tx("genFix")))))})}
+function scorePic(g){SCORING=g;$("smeth").value=g.kind;$("smodel").value=g.model;const th=$("sthumb");th.textContent="";th.append(el("img",{src:g.src,alt:""}),el("span",{className:"m"},tx("scoring",{n:g.id})));setStep("score")}
+async function fixPic(g){const prompt=$("ibox").value;if(!prompt.startsWith("Edit the last picture")){scorePic(g);$("smsg").textContent=tx("fixFirst");return}
+ const refs=await refImgs(false);genPic(g.kind.startsWith("hybrid")?"hybridfix":"onlyfix",prompt,[await shrink(g.src,1280)].concat(refs))}
+function dlCsv(rows,name){const csv=rows.map(r=>r.map(v=>{v=String(v??"");return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\n"),a=el("a",{href:URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})),download:name});document.body.append(a);a.click();a.remove()}
+function showRules(){const u=$("rules");u.textContent="";rulesShown().forEach(s=>u.append(el("li",{},s)))}
+$("rules").parentElement.addEventListener("toggle",showRules);
+function setView(v){VIEW=v;document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v==v));$("vplan").hidden=v!="plan";$("v3d").hidden=v!="3d";$("vcam").hidden=v!="cam";draw()}
+const STEPS=["room","furn","arr","photo","score","ai"];
+function setStep(s){STEPS.forEach(k=>{$("p-"+k).hidden=k!=s;const t=document.querySelector('[data-s="'+k+'"]');if(t)t.setAttribute("aria-selected",k==s)});$("aib").setAttribute("aria-pressed",s=="ai");if(s=="photo")setView("cam");else if(VIEW=="cam"&&s!="score")setView("plan")}
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>setStep(b.dataset.s));
+function runAuto(){if(!S.items.length){setStep("furn");return}const bs=[$("auto"),$("auto2")];bs.forEach(b=>{b.disabled=true;b.textContent=tx("arranging")});
+ setTimeout(()=>{autoPlace();bs.forEach(b=>{b.disabled=false;b.textContent=tx("auto")});setStep("arr");if(VIEW=="cam")draw()},40)}
+$("auto").onclick=runAuto;$("auto2").onclick=runAuto;
+$("camsave").onclick=()=>{renderCam();$("camimg").src=$("cam").toDataURL("image/png");$("camwrap").hidden=false};
+function setLang(l){S.items.forEach(a=>{for(const k in EXN){const i=EXN[k].indexOf(a.name);if(i>=0&&EX[i][1]==ty(a)){a.name=(EXN[l]||EXN.en)[i];break}}});LANG=l;try{localStorage.setItem("rlh-lang",l)}catch(e){}applyStatic();rows();showRules();draw();renderRes();if(WHYN&&$("why").childElementCount)why(WHYN.un,WHYN.n);renderLog();renderGal();if(SCORING)scorePic(SCORING);["msg","imsg","smsg"].forEach(k=>$(k).textContent="")}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+const ro=new ResizeObserver(()=>{if(!$("vplan").hidden)plan()});ro.observe($("vplan"));
+if(document.fonts)document.fonts.ready.then(()=>{if(!$("vplan").hidden)plan()});
+["aib","aisettings2","aisettings3"].forEach(id=>$(id).onclick=()=>{setStep("ai");$("p-ai").scrollIntoView({block:"nearest"})});
+$("loadm").onclick=loadModels;$("runai").onclick=runAIArrange;
+$("genh").onclick=async()=>genPic("hybrid",hybridPrompt(),await refImgs(true));
+$("geno").onclick=async()=>genPic("only",onlyPrompt(),await refImgs(false));
+$("dlcam").onclick=()=>{renderCam();const a=el("a",{href:$("cam").toDataURL("image/png"),download:"camera-view.png"});document.body.append(a);a.click();a.remove()};
+const logRows=()=>[["log.run","log.round","log.who","log.model","log.err","log.wn","log.sec","log.note"].map(k=>tx(k))].concat(LOG.map(x=>[x.run,x.round,tx("who."+x.who),x.model,x.err,x.wn,x.sec,x.note||""]));
+$("copylog").onclick=()=>{const t=logRows().map(r=>r.join("\t")).join("\n");try{navigator.clipboard.writeText(t).then(()=>{$("aistat").textContent=tx("m.copied")}).catch(()=>{$("aistat").textContent=tx("m.ctrlc")})}catch(e){}};
+$("dllog").onclick=()=>dlCsv(logRows(),"ai-runs.csv");
+let logArm=false;$("clearlog").onclick=()=>{if(!logArm){logArm=true;$("clearlog").textContent=tx("again");setTimeout(()=>{logArm=false;$("clearlog").textContent=tx("clearLog")},3000);return}logArm=false;LOG=[];saveLog();renderLog();$("clearlog").textContent=tx("clearLog")};
+$("dlres").onclick=()=>dlCsv([RH()].concat(RES.map((x,i)=>RROW(x,i))),"picture-scores.csv");
+const sadd0=$("sadd").onclick;$("sadd").onclick=()=>{sadd0();SCORING=null;$("sthumb").textContent=""};
+let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("inst").hidden=false});
+$("inst").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("inst").hidden=true};
+if("serviceWorker" in navigator&&location.protocol!="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+applyStatic();aiForm();rows();showRules();setView("plan");renderRes();renderLog();renderGal();
+}
+</script></body></html>
